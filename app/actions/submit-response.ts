@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { ERROR_MESSAGES, HAND_FILES, submitResponseCore, type SubmitResponse } from "@/lib/game";
+import { DEMO_CODE, demoSubmitDb, demoTableEnabled } from "@/lib/game/demo";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { supabaseSubmitDb } from "@/lib/supabase/submit-db";
@@ -28,7 +29,11 @@ export async function submitResponse(raw: unknown): Promise<SubmitResponse> {
     return { ok: false, error: "rate_limited", message: ERROR_MESSAGES.rate_limited };
   }
   try {
-    return await submitResponseCore(supabaseSubmitDb(createAdminClient()), parsed.data, {
+    const db =
+      parsed.data.code === DEMO_CODE && demoTableEnabled()
+        ? demoSubmitDb // practice table: scored, never stored
+        : supabaseSubmitDb(createAdminClient());
+    return await submitResponseCore(db, parsed.data, {
       handFiles: HAND_FILES,
     });
   } catch (e) {
