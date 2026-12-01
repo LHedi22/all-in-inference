@@ -1,0 +1,93 @@
+{
+  "version": "v1",
+  "spots": [
+    {
+      "index": 0,
+      "hero": [
+        "Ks",
+        "Js"
+      ],
+      "board": [
+        "Kd",
+        "9h",
+        "4c",
+        "2s"
+      ],
+      "pot": 100,
+      "toCall": 50,
+      "trueEquity": 0.87389108476065,
+      "correctAction": "call",
+      "isKeySpot": false
+    },
+    {
+      "index": 1,
+      "hero": [
+        "9h",
+        "8h"
+      ],
+      "board": [
+        "Ah",
+        "6h",
+        "2c"
+      ],
+      "pot": 100,
+      "toCall": 100,
+      "trueEquity": 0.5508601276408862,
+      "correctAction": "call",
+      "isKeySpot": false
+    },
+    {
+      "index": 2,
+      "hero": [
+        "6s",
+        "5s"
+      ],
+      "board": [
+        "Ad",
+        "Kc",
+        "Qh"
+      ],
+      "pot": 100,
+      "toCall": 100,
+      "trueEquity": 0.20744073482278846,
+      "correctAction": "fold",
+      "isKeySpot": false
+    },
+    {
+      "index": 3,
+      "hero": [
+        "Tc",
+        "9c"
+      ],
+      "board": [
+        "Jc",
+        "8h",
+        "2d",
+        "3s"
+      ],
+      "pot": 150,
+      "toCall": 50,
+      "trueEquity": 0.3835090030742205,
+      "correctAction": "call",
+      "isKeySpot": true
+    },
+    {
+      "index": 4,
+      "hero": [
+        "Kh",
+        "Qh"
+      ],
+      "board": [
+        "Ac",
+        "7d",
+        "3s",
+        "9c"
+      ],
+      "pot": 60,
+      "toCall": 60,
+      "trueEquity": 0.44998902064119456,
+      "correctAction": "fold",
+      "isKeySpot": false
+    }
+  ]
+}

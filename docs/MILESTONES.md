@@ -46,13 +46,13 @@ M1, M2 and M3 can run in parallel (one partner on engines, one on design).
 **Done when:** coverage of `lib/stats` ≥ 95% and `stats-reviewer` agent finds no issues.
 
 ## M2 — Poker engine + hand file (`lib/poker`)
-- [ ] Card/deck types and parsing (`"Ah"`, `"Td"`)
-- [ ] Exact equity by enumeration vs one random hand (ties = ½)
-- [ ] Monte Carlo equity (used later by the lab) with its own CI
-- [ ] `potOdds`, `correctAction`
-- [ ] `scripts/compute-equity.ts` → `hands/v1.json`
-- [ ] Choose the 5 spots: mix of strong / weak / near-50%, all post-flop; one key spot ≥ 10 pp from its pot-odds threshold
-- [ ] Tests: known matchups, symmetry (hero + villain = 1), Monte Carlo within 0.2 pp of exact
+- [x] Card/deck types and parsing (`"Ah"`, `"Td"`)
+- [x] Exact equity by enumeration vs one random hand (ties = ½)
+- [x] Monte Carlo equity (used later by the lab) with its own CI
+- [x] `potOdds`, `correctAction`
+- [x] `scripts/compute-equity.ts` → `hands/v1.json`
+- [x] Choose the 5 spots: mix of strong / weak / near-50%, all post-flop; one key spot ≥ 10 pp from its pot-odds threshold
+- [x] Tests: known matchups, symmetry (hero + villain = 1), Monte Carlo within 0.2 pp of exact
 
 **Done when:** `hands/v1.json` is committed, spots reviewed by both partners, `poker-reviewer` agent passes.
 
