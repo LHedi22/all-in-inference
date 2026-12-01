@@ -92,7 +92,7 @@ export function exactEquity(hero: readonly Card[], board: readonly Card[]): Equi
 export interface MonteCarloEquity extends EquityCounts {
   /** Standard error of the equity estimate (sample SD of per-trial outcomes 0, ½, 1 over √n). */
   se: number;
-  /** Two-sided confidence interval for the true equity. */
+  /** Two-sided confidence interval for the true equity, clamped to [0, 1]. */
   ci: [number, number];
   conf: number;
 }
@@ -144,5 +144,5 @@ export function monteCarloEquity(
   const ss = wins * (1 - m) ** 2 + ties * (0.5 - m) ** 2 + losses * m ** 2;
   const se = Math.sqrt(ss / (n - 1) / n);
   const z = jStat.normal.inv(1 - (1 - conf) / 2, 0, 1);
-  return { ...base, se, ci: [m - z * se, m + z * se], conf };
+  return { ...base, se, ci: [Math.max(0, m - z * se), Math.min(1, m + z * se)], conf };
 }

@@ -29,6 +29,12 @@ describe("evaluate7 categories", () => {
     expect(ev("Ac Ad Kh Qs Jd 2c 3h")).toBeGreaterThan(ev("Ac Ad Kh Qs Td 2c 3h")); // kicker
     expect(ev("Kc Kd Kh 2s 2c 3d 4h")).toBeLessThan(ev("Kc Kd Kh 3s 3c 2d 4h"));
     expect(ev("As Ks Qs Js 9s 2d 3c")).toBeGreaterThan(ev("Ks Qs Js 9s 8s 2d 3c"));
+    // board flush: a higher card of the suit in hand plays
+    expect(ev("Ah 2c 9h 7h 5h 3h 2h")).toBeGreaterThan(ev("Qc 4d 9h 7h 5h 3h 2h"));
+    // board flush both play: tie
+    expect(ev("2c 3d Ah Kh 9h 7h 5h")).toBe(ev("4c 6d Ah Kh 9h 7h 5h"));
+    // three pairs: the third pair's rank is the kicker (KK 77 + 5 beats KK 77 + 4)
+    expect(ev("Kc Kd 7h 7s 5d 5c 4h")).toBeGreaterThan(ev("Kc Kd 7h 7s 4d 3c 2h"));
     // 6th/7th cards don't play
     expect(ev("Ac Kd Qh Js 9d 3c 2h")).toBe(ev("Ac Kd Qh Js 9d 4c 2h"));
   });

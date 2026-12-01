@@ -71,7 +71,9 @@ Shared engines (lib/stats, lib/sim) are bundled into the browser for the dashboa
 
 ## Poker engine (`lib/poker`)
 
-- 5 spots, all post-flop (flop or turn), heads-up vs **one opponent holding a random hand**.
+- 5 spots, all post-flop (flop or turn), heads-up vs **one opponent holding a random hand** (players are told the opponent's cards are random and they go all-in whatever they hold).
+- Hand evaluation is a small custom 7-card evaluator (`lib/poker/evaluate.ts`) fast enough for exact enumeration; `pokersolver` is used only as a test oracle for it.
+- The key spot must give the same correct action under any reasonable read of the opponent (e.g. also vs "any pair"), so the proportion measures decision quality, not whether students noticed the random-hand rule.
 - Equity = P(win) + ½·P(tie), by **exact enumeration** over all opponent hands × all runouts (flop ≈ 1,081 × 990 ≈ 1.07M evaluations; turn ≈ 45k). No preflop spots.
 - Correct decision: call iff equity > pot odds = toCall / (pot + toCall).
 - Exactly one **key spot** (`isKeySpot: true`) for the categorical variable; its equity ≥ 10 pp away from the pot-odds threshold.

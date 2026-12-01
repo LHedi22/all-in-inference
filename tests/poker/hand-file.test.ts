@@ -60,6 +60,12 @@ describe("handFileSchema rejects bad files", () => {
     const spots = good.spots.map((s, i) => (i === 0 ? { ...s, board: [s.hero[0], ...s.board.slice(1)] } : s));
     expect(handFileSchema.safeParse({ ...good, spots }).success).toBe(false);
   });
+  it("correctAction inconsistent with equity", () => {
+    const spots = good.spots.map((s, i) =>
+      i === 0 ? { ...s, correctAction: s.correctAction === "call" ? ("fold" as const) : ("call" as const) } : s,
+    );
+    expect(handFileSchema.safeParse({ ...good, spots }).success).toBe(false);
+  });
   it("wrong index", () => {
     const spots = good.spots.map((s, i) => (i === 0 ? { ...s, index: 3 } : s));
     expect(handFileSchema.safeParse({ ...good, spots }).success).toBe(false);

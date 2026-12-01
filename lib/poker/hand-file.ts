@@ -30,9 +30,17 @@ export const handFileSchema = z
         ctx.addIssue({ code: "custom", message: `spot ${i}: ${(e as Error).message}` });
       }
     });
+    file.spots.forEach((s, i) => {
+      const expected = s.trueEquity > potOdds(s.pot, s.toCall) ? "call" : "fold";
+      if (s.correctAction !== expected) {
+        ctx.addIssue({ code: "custom", message: `spot ${i}: correctAction should be ${expected}` });
+      }
+    });
     const keys = file.spots.filter((s) => s.isKeySpot);
     if (keys.length !== 1) {
       ctx.addIssue({ code: "custom", message: `expected exactly 1 key spot, got ${keys.length}` });
+    } else if (keySpotMargin(keys[0]) < KEY_SPOT_MIN_MARGIN) {
+      ctx.addIssue({ code: "custom", message: "key spot is < 10 pp from its pot-odds threshold" });
     }
   });
 

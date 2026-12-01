@@ -39,35 +39,36 @@
     {
       "index": 2,
       "hero": [
-        "6s",
-        "5s"
+        "7d",
+        "6d"
       ],
       "board": [
-        "Ad",
         "Kc",
-        "Qh"
+        "Qs",
+        "2h",
+        "9c"
       ],
       "pot": 100,
       "toCall": 100,
-      "trueEquity": 0.20744073482278846,
+      "trueEquity": 0.1507465963987703,
       "correctAction": "fold",
       "isKeySpot": false
     },
     {
       "index": 3,
       "hero": [
-        "Tc",
-        "9c"
+        "Qh",
+        "Jh"
       ],
       "board": [
-        "Jc",
-        "8h",
-        "2d",
-        "3s"
+        "Th",
+        "9h",
+        "3c",
+        "2d"
       ],
       "pot": 150,
       "toCall": 50,
-      "trueEquity": 0.3835090030742205,
+      "trueEquity": 0.5581796223100571,
       "correctAction": "call",
       "isKeySpot": true
     },

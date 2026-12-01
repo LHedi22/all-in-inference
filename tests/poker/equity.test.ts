@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  fullDeck,
   correctAction,
   exactEquity,
   exactEquityVsHand,
@@ -7,7 +8,7 @@ import {
   parseCards,
   potOdds,
 } from "@/lib/poker";
-import { mulberry32 } from "@/lib/random";
+import { mulberry32, shuffleInPlace } from "@/lib/random";
 
 const c = (s: string) => parseCards(s.split(" "));
 
@@ -36,6 +37,21 @@ describe("exactEquityVsHand — known matchups", () => {
     const r = exactEquityVsHand(c("Ah Kh"), c("Qc Qd"), c("Qh 7c 2h"));
     expect(r.total).toBe(990);
     expect(r.wins + r.ties + r.losses).toBe(990);
+  });
+
+  it("symmetry over 200 random matchups: A vs B + B vs A = 1", () => {
+    const rng = mulberry32(99);
+    for (let k = 0; k < 200; k++) {
+      const deck = shuffleInPlace(fullDeck(), rng);
+      const a = deck.slice(0, 2);
+      const b = deck.slice(2, 4);
+      const board = deck.slice(4, 4 + (k % 2 ? 3 : 4));
+      const ab = exactEquityVsHand(a, b, board);
+      const ba = exactEquityVsHand(b, a, board);
+      expect(ab.equity + ba.equity).toBeCloseTo(1, 12);
+      expect(ab.wins).toBe(ba.losses);
+      expect(ab.ties).toBe(ba.ties);
+    }
   });
 
   it("symmetry: hero + villain = 1", () => {
@@ -78,11 +94,6 @@ describe("exactEquity vs a random hand", () => {
     expect(r.equity).toBeCloseTo(sum / count, 12);
   });
 
-  it("hero + random villain = 1 (villain equity from the loss/tie counts)", () => {
-    const r = exactEquity(c("Ah Kh"), c("Qh 7c 2s 3d"));
-    const villain = (r.losses + r.ties / 2) / r.total;
-    expect(r.equity + villain).toBeCloseTo(1, 12);
-  });
 
   it("rejects preflop, river and overlapping cards", () => {
     expect(() => exactEquity(c("Ah Kh"), [])).toThrow();
@@ -109,6 +120,12 @@ describe("monteCarloEquity", () => {
     const a = monteCarloEquity(hero, board, 5000, mulberry32(1));
     const b = monteCarloEquity(hero, board, 5000, mulberry32(1));
     expect(a).toEqual(b);
+  });
+
+  it("CI is clamped to [0, 1]", () => {
+    const mc = monteCarloEquity(c("As Ks"), c("Qs Js Ts"), 50, mulberry32(5));
+    expect(mc.ci[1]).toBeLessThanOrEqual(1);
+    expect(mc.ci[0]).toBeGreaterThanOrEqual(0);
   });
 
   it("CI narrows as samples grow", () => {

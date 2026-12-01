@@ -17,8 +17,9 @@ The question it answers: **Do students actually know their odds, or are they ove
 1. Scan a QR code on any phone.
 2. Get dealt **5 Texas Hold'em spots**, the same five for every player, e.g.:
    *"You hold A♥ K♥. Board: Q♥ 7♣ 2♥. One opponent goes all-in."*
+   The opponent's two cards are **completely random**: they go all-in whatever they hold. This is stated on every spot (not only in the tutorial), because the true odds are computed against a random hand.
 3. For each spot:
-   - **Estimate your chance of winning** (0–100%).
+   - **Estimate your chance of winning** (0–100%); a tie (split pot) counts as half a win, and the screen says so.
    - **Decide: call or fold**, with the pot odds shown.
 4. See a result card comparing your guesses with the true odds, plus a player profile (e.g. *"Overconfident Shark"*, *"Calibrated Pro"*, *"Cautious Rock"*).
 

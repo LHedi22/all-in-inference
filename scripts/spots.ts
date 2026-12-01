@@ -1,7 +1,10 @@
 /**
  * The five study spots (same for every player). Edit here, then run `pnpm equity`.
- * All post-flop, heads-up vs one opponent holding a random hand who has gone all-in.
- * Mix: strong, weak and near-50% hands; exactly one key spot ≥ 10 pp from its pot-odds threshold.
+ * All post-flop, heads-up vs one opponent whose two cards are completely random: they go all-in
+ * whatever they hold (players are told this on every spot). Ties count as half a win.
+ * `pot` already includes the opponent's all-in bet and excludes the hero's call.
+ * Mix: strong, weak and near-50% hands; exactly one key spot ≥ 10 pp from its pot-odds threshold,
+ * chosen so the correct action is the same under any reasonable read of the opponent.
  */
 export interface SpotInput {
   label: string;
@@ -32,17 +35,17 @@ export const SPOTS: SpotInput[] = [
     isKeySpot: false,
   },
   {
-    label: "Weak: low unpaired cards under three Broadway cards",
-    hero: ["6s", "5s"],
-    board: ["Ad", "Kc", "Qh"],
+    label: "Weak: low unpaired cards, no draw, under K-Q on the turn",
+    hero: ["7d", "6d"],
+    board: ["Kc", "Qs", "2h", "9c"],
     pot: 100,
     toCall: 100,
     isKeySpot: false,
   },
   {
-    label: "KEY: open-ended straight draw on the turn, cheap price",
-    hero: ["Tc", "9c"],
-    board: ["Jc", "8h", "2d", "3s"],
+    label: "KEY: flush + open-ended straight draw on the turn, cheap price",
+    hero: ["Qh", "Jh"],
+    board: ["Th", "9h", "3c", "2d"],
     pot: 150,
     toCall: 50,
     isKeySpot: true,
