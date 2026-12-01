@@ -70,7 +70,7 @@ M1, M2 and M3 can run in parallel (one partner on engines, one on design).
 ## M4 — Backend: Supabase + submit action
 - [x] Migrations: `sessions`, `responses`, `answers`, enums, unique constraint
 - [x] RLS policies exactly as in `docs/ARCHITECTURE.md`
-- [ ] Supabase clients: server (service role), browser (anon), SSR auth helper
+- [x] Supabase clients: server (service role), browser (anon), SSR auth helper
 - [ ] Host magic-link login; `/host` page to create a session (title, μ₀, p₀, α, confidence) and get a join code
 - [ ] `submitResponse` Server Action: zod → session open → recompute derived values → quality flags → transactional insert → result payload
 - [ ] Per-IP rate limit
