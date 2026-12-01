@@ -23,6 +23,8 @@ Define as CSS variables in `app/globals.css` and map them in Tailwind.
 | `--smoke` | `#A39E93` | Secondary text |
 | `--neon-red` | `#FF3B5C` | Neon sign, "reject H₀" stamp, alerts |
 | `--neon-red-text` | `#FF7088` | Readable red for error text on dark (7.3:1); `--neon-red` is for glow and borders, not body text |
+| `--chip-red-text` | `#FF8DA0` | Readable chip-red for chart labels on dark (9.0:1) |
+| `--chip-blue-text` | `#8FB3FF` | Readable chip-blue for chart labels on dark (9.5:1) |
 | `--neon-teal` | `#2EE6D6` | Live indicators, "fail to reject" |
 | `--chip-red` | `#C8102E` | Chip colors (denominations / series) |
 | `--chip-blue` | `#1F4FB4` | |

@@ -17,6 +17,8 @@
   --smoke: #a39e93;
   --neon-red: #ff3b5c;
   --neon-red-text: #ff7088;
+  --chip-red-text: #ff8da0;
+  --chip-blue-text: #8fb3ff;
   --neon-teal: #2ee6d6;
   --chip-red: #c8102e;
   --chip-blue: #1f4fb4;
@@ -73,6 +75,8 @@
   --color-smoke: var(--smoke);
   --color-neon-red: var(--neon-red);
   --color-neon-red-text: var(--neon-red-text);
+  --color-chip-red-text: var(--chip-red-text);
+  --color-chip-blue-text: var(--chip-blue-text);
   --color-neon-teal: var(--neon-teal);
   --color-chip-red: var(--chip-red);
   --color-chip-blue: var(--chip-blue);
@@ -125,6 +129,7 @@
   --animate-neon-flicker: neon-flicker 7s infinite;
   --animate-bulb-chase: bulb-chase 1.6s steps(2) infinite;
   --animate-pulse-glow: pulse-glow 2.4s ease-in-out infinite;
+  --animate-pulse-glow-teal: pulse-glow-teal 2.4s ease-in-out infinite;
   --animate-roulette: roulette-spin 1.4s linear infinite;
   --animate-bokeh: bokeh-drift 18s ease-in-out infinite alternate;
 }
@@ -207,6 +212,10 @@
 @keyframes pulse-glow {
   0%, 100% { box-shadow: 0 0 0 0 rgb(255 59 92 / 0.55); }
   50% { box-shadow: 0 0 0 8px rgb(255 59 92 / 0); }
+}
+@keyframes pulse-glow-teal {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(46 230 214 / 0.55); }
+  50% { box-shadow: 0 0 0 8px rgb(46 230 214 / 0); }
 }
 @keyframes roulette-spin {
   to { transform: rotate(360deg); }

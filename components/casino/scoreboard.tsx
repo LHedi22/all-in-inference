@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /** One character that rolls vertically when it changes (~300 ms). */
@@ -25,7 +26,8 @@ function RollingChar({ ch }: { ch: string }) {
 }
 
 interface ScoreTileProps {
-  label: string;
+  /** Text or a node (e.g. x with an overline for x̄). */
+  label: ReactNode;
   /** Pre-formatted value, e.g. "4.2 pp" or "0.0031". */
   value: string;
   /** Optional tone for verdict-like tiles. */
@@ -87,8 +89,8 @@ export function Scoreboard({
 }) {
   return (
     <div className={cn("flex flex-wrap justify-center gap-2", className)}>
-      {tiles.map((t) => (
-        <ScoreTile key={t.label} size={size} {...t} />
+      {tiles.map((t, i) => (
+        <ScoreTile key={i} size={size} {...t} />
       ))}
     </div>
   );

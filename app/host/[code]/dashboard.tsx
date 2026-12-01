@@ -7,6 +7,7 @@ import { NeonMarquee, ScoreTile } from "@/components/casino";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -42,6 +43,14 @@ interface DashboardProps {
 
 type Live = "connecting" | "live" | "offline" | "demo" | "closed";
 
+const LIVE_LABEL: Record<Live, string> = {
+  connecting: "Connecting…",
+  live: "Live",
+  offline: "Reconnecting…",
+  demo: "Rehearsal data",
+  closed: "Table closed — n frozen",
+};
+
 /** Rows from Supabase Realtime payloads (numeric columns may arrive as strings). */
 function toRow(r: Record<string, unknown>): BoardRow {
   return {
@@ -65,6 +74,7 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
   const [closing, startClosing] = useTransition();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const keepOpenRef = useRef<HTMLButtonElement>(null);
 
   // Live updates: Supabase Realtime (RLS: the signed-in host only receives their own session's rows).
   useEffect(() => {
@@ -140,121 +150,131 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
   );
   const size = projector ? "projector" : "md";
   const flaggedCount = rows.filter((r) => r.flagged).length;
+  const countNote =
+    board.excluded > 0
+      ? `${board.excluded} flagged excluded · n = ${board.n}`
+      : includeFlagged && flaggedCount > 0
+        ? `incl. ${flaggedCount} flagged · n = ${board.n}`
+        : `n = ${board.n}`;
+  const lit = live === "live" || live === "demo";
 
-  const liveLabel: Record<Live, string> = {
-    connecting: "Connecting…",
-    live: "Live",
-    offline: "Reconnecting…",
-    demo: "Rehearsal data",
-    closed: "Table closed — n frozen",
-  };
+  const controls = (
+    <div
+      className={cn(
+        "flex flex-wrap items-center justify-center gap-3",
+        // projector: out of the room's sight until the host points at or tabs to them
+        projector && "opacity-0 transition-opacity focus-within:opacity-100 hover:opacity-100",
+      )}
+    >
+      <Toggle pressed={includeFlagged} onPressedChange={setIncludeFlagged} aria-label="Include flagged responses">
+        {includeFlagged ? "Including flagged" : "Include flagged"} ({flaggedCount})
+      </Toggle>
+      <Button variant="outline" onClick={toggleProjector}>
+        {projector ? "Exit projector" : "Projector mode"}
+      </Button>
+      <a href={`/host/${session.code}/export`} className={buttonVariants({ variant: "outline" })} download>
+        Export CSV
+      </a>
+      {status === "open" ? (
+        <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+          <DialogTrigger render={<Button variant="destructive" />}>Close table</DialogTrigger>
+          <DialogContent initialFocus={keepOpenRef}>
+            <DialogHeader>
+              <DialogTitle>Close the table?</DialogTitle>
+              <DialogDescription className="text-ivory/85">
+                No new answers will be accepted and n is frozen at {board.total} players. This cannot be undone here.
+              </DialogDescription>
+            </DialogHeader>
+            {closeError ? (
+              <p role="alert" className="text-neon-red-text text-sm">
+                {closeError}
+              </p>
+            ) : null}
+            <DialogFooter>
+              <DialogClose render={<Button ref={keepOpenRef} variant="outline" />}>Keep table open</DialogClose>
+              <Button variant="destructive" onClick={confirmClose} disabled={closing}>
+                {closing ? "Closing…" : "Close table"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : null}
+    </div>
+  );
 
   return (
     <div
       ref={rootRef}
       className={cn(
-        "bg-casino-floor flex w-full flex-col gap-6 overflow-y-auto",
-        projector ? "min-h-screen px-8 py-6" : "mx-auto max-w-[1600px] px-4 py-6",
+        "bg-casino-floor flex w-full flex-col overflow-y-auto",
+        projector ? "min-h-screen gap-5 px-8 py-5" : "mx-auto max-w-[1600px] gap-6 px-4 py-6",
       )}
     >
-      {/* Header: title, QR, live counter */}
-      <header className="grid items-center gap-6 lg:grid-cols-[1fr_auto]">
-        <div className="flex flex-col items-center gap-3 lg:items-start">
-          <NeonMarquee as="h1" text="PIT BOSS BOARD" size={projector ? "lg" : "md"} subtitle={session.title} />
+      {/* Header: title, QR, live counter — in projector mode one compact row with the controls */}
+      <header
+        className={cn("grid items-center gap-6", projector ? "grid-cols-[auto_1fr_auto]" : "lg:grid-cols-[1fr_auto]")}
+      >
+        <div className={cn("flex flex-col gap-3", projector ? "items-start" : "items-center lg:items-start")}>
+          <NeonMarquee as="h1" text="PIT BOSS BOARD" size="md" subtitle={session.title} />
           <p
             role="status"
             className={cn(
               "flex items-center gap-2 font-display tracking-[0.12em] uppercase",
               projector ? "text-xl" : "text-sm",
-              live === "live" || live === "demo" ? "text-neon-teal" : live === "closed" ? "text-gold-soft" : "text-smoke",
+              lit ? "text-neon-teal" : live === "closed" ? "text-gold-soft" : "text-smoke",
             )}
           >
             <span
               aria-hidden
               className={cn(
                 "inline-block size-3 rounded-full",
-                live === "live" || live === "demo"
-                  ? "animate-pulse-glow bg-neon-teal shadow-[0_0_10px_var(--neon-teal)]"
-                  : live === "closed"
-                    ? "bg-gold"
-                    : "bg-smoke",
+                lit ? "animate-pulse-glow-teal bg-neon-teal" : live === "closed" ? "bg-gold" : "bg-smoke",
               )}
             />
-            {liveLabel[live]}
+            {LIVE_LABEL[live]}
           </p>
         </div>
+        {projector ? controls : null}
         <div className="flex flex-wrap items-center justify-center gap-5">
-          <div className="flex flex-col items-center gap-2 rounded-xl border-2 border-gold bg-black/60 p-4 shadow-[0_0_30px_rgb(212_175_55/0.25)]">
-            <p className={cn("font-display tracking-[0.2em] text-gold", projector ? "text-2xl" : "text-base")}>
-              SCAN TO PLAY
-            </p>
+          <div
+            className={cn(
+              "flex items-center rounded-xl border-2 border-gold bg-black/60 p-4 shadow-[0_0_30px_rgb(212_175_55/0.25)]",
+              projector ? "flex-row gap-5" : "flex-col-reverse gap-2",
+            )}
+          >
             {status === "open" ? (
               <div className="rounded-lg bg-ivory p-2">
+                {/* Hex, not var(): SVG fill attributes can't read CSS variables. Same as --ivory / --night. */}
                 <QRCodeSVG
                   value={joinUrl}
-                  size={projector ? 240 : 168}
+                  size={projector ? 200 : 168}
                   bgColor="#f5f0e1"
                   fgColor="#0a0a0f"
                   level="M"
                   title={`Join link ${joinUrl}`}
                 />
               </div>
-            ) : (
-              <p className="font-display px-6 py-10 text-xl tracking-[0.12em] text-gold-soft">TABLE CLOSED</p>
-            )}
-            <p className={cn("font-mono tracking-[0.3em] text-ivory", projector ? "text-4xl" : "text-2xl")}>
-              {session.code}
-            </p>
-            <p className={cn("font-mono text-smoke", projector ? "text-lg" : "text-xs")}>{joinUrl.replace(/^https?:\/\//, "")}</p>
+            ) : null}
+            <div className="flex flex-col items-center gap-2">
+              <p className={cn("font-display tracking-[0.2em] text-gold", projector ? "text-2xl" : "text-base")}>
+                {status === "open" ? "SCAN TO PLAY" : "TABLE CLOSED"}
+              </p>
+              <p className={cn("font-mono tracking-[0.3em] text-ivory", projector ? "text-5xl" : "text-2xl")}>
+                {session.code}
+              </p>
+              <p className={cn("font-mono text-smoke", projector ? "text-xl" : "text-xs")}>
+                {joinUrl.replace(/^https?:\/\//, "")}
+              </p>
+            </div>
           </div>
           <div className="flex flex-col items-center gap-2">
             <ScoreTile label="players" value={String(board.total)} size={projector ? "projector" : "md"} />
-            <p className={cn("text-smoke", projector ? "text-lg" : "text-sm")}>
-              {board.excluded > 0
-                ? `${board.excluded} flagged excluded · n = ${board.n}`
-                : includeFlagged && flaggedCount > 0
-                  ? `incl. ${flaggedCount} flagged · n = ${board.n}`
-                  : `n = ${board.n}`}
-            </p>
+            <p className={cn("text-smoke", projector ? "text-2xl" : "text-sm")}>{countNote}</p>
           </div>
         </div>
       </header>
 
-      {/* Controls */}
-      <div className={cn("flex flex-wrap items-center justify-center gap-3", projector && "opacity-70 hover:opacity-100")}>
-        <Toggle pressed={includeFlagged} onPressedChange={setIncludeFlagged} aria-label="Include flagged responses">
-          {includeFlagged ? "Including flagged" : "Include flagged"} ({flaggedCount})
-        </Toggle>
-        <Button variant="outline" onClick={toggleProjector}>
-          {projector ? "Exit projector" : "Projector mode"}
-        </Button>
-        <a href={`/host/${session.code}/export`} className={buttonVariants({ variant: "outline" })} download>
-          Export CSV
-        </a>
-        {status === "open" ? (
-          <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-            <DialogTrigger render={<Button variant="destructive" />}>Close table</DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Close the table?</DialogTitle>
-                <DialogDescription className="text-ivory/85">
-                  No new answers will be accepted and n is frozen at {board.total} players. This cannot be undone here.
-                </DialogDescription>
-              </DialogHeader>
-              {closeError ? (
-                <p role="alert" className="text-neon-red-text text-sm">
-                  {closeError}
-                </p>
-              ) : null}
-              <DialogFooter>
-                <Button variant="destructive" onClick={confirmClose} disabled={closing}>
-                  {closing ? "Closing…" : "Close table"}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        ) : null}
-      </div>
+      {projector ? null : controls}
 
       {/* The two tables */}
       <div className="grid gap-6 xl:grid-cols-2">
