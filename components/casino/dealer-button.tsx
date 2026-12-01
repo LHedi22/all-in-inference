@@ -26,7 +26,7 @@ interface HandProgressProps {
 /** Step indicator: the dealer button sits on the current hand. */
 export function HandProgress({ current, total = 5, className }: HandProgressProps) {
   return (
-    <nav aria-label="Hand progress" className={cn("flex items-center gap-2", className)}>
+    <div role="group" aria-label="Hand progress" className={cn("flex items-center gap-2", className)}>
       <ol className="flex items-center gap-2">
         {Array.from({ length: total }, (_, i) => {
           const state = i < current ? "done" : i === current ? "current" : "todo";
@@ -57,6 +57,6 @@ export function HandProgress({ current, total = 5, className }: HandProgressProp
           );
         })}
       </ol>
-    </nav>
+    </div>
   );
 }

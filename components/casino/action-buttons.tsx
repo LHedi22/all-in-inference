@@ -6,13 +6,13 @@ interface ActionButtonsProps {
   onCall: () => void;
   onFold: () => void;
   disabled?: boolean;
-  /** e.g. "Pot odds: 33.3% — call 50 to win 150". */
+  /** e.g. "Pot odds 33.3% — call 50 pts into a 150-pt pot". */
   hint?: string;
   className?: string;
 }
 
 const base =
-  "font-display h-16 flex-1 rounded-xl text-xl font-bold tracking-[0.15em] uppercase transition-[transform,box-shadow] active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft";
+  "font-display h-16 flex-1 rounded-xl text-xl font-bold tracking-[0.15em] uppercase transition-[transform,box-shadow] active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-60 disabled:saturate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft";
 
 /** CALL (gold, filled) and FOLD (velvet, outlined). Large and thumb-friendly. */
 export function ActionButtons({ onCall, onFold, disabled, hint, className }: ActionButtonsProps) {

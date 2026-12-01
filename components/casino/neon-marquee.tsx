@@ -5,6 +5,8 @@ interface NeonMarqueeProps {
   /** Smaller line under the sign. */
   subtitle?: string;
   size?: "md" | "lg";
+  /** Heading level; only one h1 per page. */
+  as?: "h1" | "h2" | "p";
   className?: string;
 }
 
@@ -36,9 +38,13 @@ export function NeonMarquee({
   text = "ALL-IN INFERENCE",
   subtitle,
   size = "lg",
+  as: Tag = "h1",
   className,
 }: NeonMarqueeProps) {
   const [first, ...rest] = text.split(" ");
+  // Deterministic per-sign offset so several signs do not flicker in unison.
+  const seed = [...text].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const flicker = { animationDelay: `-${seed % 7}s`, animationDuration: `${6 + (seed % 5)}s` };
   return (
     <div
       className={cn(
@@ -50,19 +56,23 @@ export function NeonMarquee({
       <div className="flex items-stretch">
         <Bulbs count={BULBS_Y} vertical />
         <div className="flex flex-col items-center px-4 py-3 sm:px-8">
-          <h1
+          <Tag
+            aria-label={text}
+            style={flicker}
             className={cn(
               "font-neon animate-neon-flicker text-center leading-tight",
-              size === "lg" ? "text-4xl sm:text-6xl md:text-7xl" : "text-2xl sm:text-4xl",
+              size === "lg"
+                ? "text-[clamp(1.6rem,9vw,2.25rem)] sm:text-6xl md:text-7xl"
+                : "text-[clamp(1.25rem,6.5vw,1.5rem)] sm:text-4xl",
             )}
           >
-            <span className="inline-block whitespace-nowrap text-[#ff8da0] [text-shadow:0_0_4px_#fff,0_0_10px_var(--neon-red),0_0_24px_var(--neon-red),0_0_48px_var(--neon-red)]">
+            <span aria-hidden className="inline-block whitespace-nowrap text-[#ff8da0] [text-shadow:0_0_4px_#fff,0_0_10px_var(--neon-red),0_0_24px_var(--neon-red),0_0_48px_var(--neon-red)]">
               {first}
-            </span>
-            <span className="inline-block whitespace-nowrap sm:ml-[0.35em] text-[#b8fff8] [text-shadow:0_0_4px_#fff,0_0_10px_var(--neon-teal),0_0_24px_var(--neon-teal),0_0_48px_var(--neon-teal)]">
+            </span>{" "}
+            <span aria-hidden className="inline-block whitespace-nowrap sm:ml-[0.3em] text-[#b8fff8] [text-shadow:0_0_4px_#fff,0_0_10px_var(--neon-teal),0_0_24px_var(--neon-teal),0_0_48px_var(--neon-teal)]">
               {rest.join(" ")}
             </span>
-          </h1>
+          </Tag>
           {subtitle ? (
             <p className="font-display mt-2 text-sm tracking-[0.2em] text-gold-soft uppercase sm:text-base">
               {subtitle}

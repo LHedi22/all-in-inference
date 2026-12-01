@@ -42,7 +42,7 @@ export function JoinForm() {
         placeholder="K7Q2"
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-err` : undefined}
-        className="font-mono tabular h-14 w-full rounded-lg border border-gold/60 bg-black/50 text-center text-3xl tracking-[0.3em] text-ivory placeholder:text-smoke/50 focus-visible:shadow-[0_0_16px_rgb(212_175_55/0.35)]"
+        className="font-mono tabular h-14 w-full rounded-lg border border-gold/60 bg-black/50 text-center text-3xl tracking-[0.3em] text-ivory placeholder:text-smoke focus-visible:shadow-[0_0_16px_rgb(212_175_55/0.35)]"
       />
       {error ? (
         <p id={`${id}-err`} role="alert" className="text-center text-sm text-neon-red">

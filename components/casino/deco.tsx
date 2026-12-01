@@ -32,10 +32,19 @@ interface DecoPanelProps extends Omit<ComponentProps<"section">, "title"> {
   title?: ReactNode;
   /** Small text under the title. */
   kicker?: ReactNode;
+  size?: "md" | "projector";
 }
 
 /** Dark glass panel with a 1px gold border and Deco corners (§3). */
-export function DecoPanel({ title, kicker, className, children, ...props }: DecoPanelProps) {
+export function DecoPanel({
+  title,
+  kicker,
+  size = "md",
+  className,
+  children,
+  ...props
+}: DecoPanelProps) {
+  const big = size === "projector";
   return (
     <section
       className={cn("deco-glass relative rounded-md px-5 pt-6 pb-5 sm:px-7", className)}
@@ -46,10 +55,15 @@ export function DecoPanel({ title, kicker, className, children, ...props }: Deco
       ))}
       {title ? (
         <header className="mb-4 text-center">
-          <h2 className="font-display text-gold-engraved text-lg font-bold tracking-[0.08em] uppercase sm:text-xl">
+          <h2
+            className={cn(
+              "font-display text-gold-engraved font-bold tracking-[0.08em] uppercase",
+              big ? "text-4xl" : "text-lg sm:text-xl",
+            )}
+          >
             {title}
           </h2>
-          {kicker ? <p className="text-smoke mt-1 text-sm">{kicker}</p> : null}
+          {kicker ? <p className={cn("text-smoke mt-1", big ? "text-2xl" : "text-sm")}>{kicker}</p> : null}
         </header>
       ) : null}
       {children}
@@ -63,7 +77,7 @@ export function DecoDivider({ className }: { className?: string }) {
     <div className={cn("flex items-center gap-3 text-gold", className)} role="separator">
       <span className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/70" />
       <span aria-hidden className="text-xs">
-        ♦
+        {"\u2666\uFE0E"}
       </span>
       <span className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/70" />
     </div>

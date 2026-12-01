@@ -74,7 +74,7 @@ export function ChipSlider({
             "[&::-webkit-slider-thumb]:size-11 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full",
             "[&::-webkit-slider-thumb]:border-[5px] [&::-webkit-slider-thumb]:border-dashed [&::-webkit-slider-thumb]:border-ivory",
             "[&::-webkit-slider-thumb]:bg-chip-red [&::-webkit-slider-thumb]:shadow-[0_0_0_2px_var(--chip-red),0_3px_8px_rgb(0_0_0/0.6)]",
-            "[&::-moz-range-thumb]:size-9 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[5px] [&::-moz-range-thumb]:border-dashed",
+            "[&::-moz-range-thumb]:size-11 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[5px] [&::-moz-range-thumb]:border-dashed",
             "[&::-moz-range-thumb]:border-ivory [&::-moz-range-thumb]:bg-chip-red",
             "focus-visible:outline-none focus-visible:[&::-webkit-slider-thumb]:shadow-[0_0_0_3px_var(--gold-soft),0_0_16px_var(--gold)]",
             "focus-visible:[&::-moz-range-thumb]:shadow-[0_0_0_3px_var(--gold-soft)]",

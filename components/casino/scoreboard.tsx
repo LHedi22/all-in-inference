@@ -30,28 +30,41 @@ interface ScoreTileProps {
   value: string;
   /** Optional tone for verdict-like tiles. */
   tone?: "default" | "red" | "teal";
+  /** "projector" for the host dashboard (readable from the back of a room). */
+  size?: "md" | "projector";
   className?: string;
 }
 
 /** LED-style tile; digits roll when the value changes. */
-export function ScoreTile({ label, value, tone = "default", className }: ScoreTileProps) {
+export function ScoreTile({
+  label,
+  value,
+  tone = "default",
+  size = "md",
+  className,
+}: ScoreTileProps) {
+  const big = size === "projector";
   return (
     <div
       className={cn(
-        "flex min-w-24 flex-col items-center rounded-md border border-gold/50 bg-[#050507] px-3 py-2 shadow-[inset_0_2px_8px_rgb(0_0_0/0.9)]",
+        big ? "min-w-40 px-5 py-3" : "min-w-24 px-3 py-2",
+        "flex flex-col items-center rounded-md border border-gold/50 bg-[#050507] shadow-[inset_0_2px_8px_rgb(0_0_0/0.9)]",
         className,
       )}
     >
-      <span className="font-display text-sm tracking-[0.08em] text-gold-soft">{label}</span>
+      <span className={cn("font-mono text-gold-soft", big ? "text-2xl" : "text-sm")}>{label}</span>
       <span
         className={cn(
-          "font-mono tabular mt-1 text-2xl font-bold sm:text-3xl",
+          "font-mono tabular mt-1 font-bold",
+          big ? "text-5xl" : "text-2xl sm:text-3xl",
           tone === "red" && "text-neon-red [text-shadow:0_0_10px_rgb(255_59_92/0.6)]",
           tone === "teal" && "text-neon-teal [text-shadow:0_0_10px_rgb(46_230_214/0.6)]",
           tone === "default" && "text-ivory [text-shadow:0_0_8px_rgb(245_240_225/0.25)]",
         )}
-        aria-label={`${label}: ${value}`}
       >
+        <span className="sr-only">
+          {label}: {value}
+        </span>
         <span aria-hidden>
           {value.split("").map((ch, i) => (
             <RollingChar key={i} ch={ch} />
@@ -65,15 +78,17 @@ export function ScoreTile({ label, value, tone = "default", className }: ScoreTi
 /** A row of score tiles. */
 export function Scoreboard({
   tiles,
+  size,
   className,
 }: {
   tiles: ScoreTileProps[];
+  size?: ScoreTileProps["size"];
   className?: string;
 }) {
   return (
     <div className={cn("flex flex-wrap justify-center gap-2", className)}>
       {tiles.map((t) => (
-        <ScoreTile key={t.label} {...t} />
+        <ScoreTile key={t.label} size={size} {...t} />
       ))}
     </div>
   );

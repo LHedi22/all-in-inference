@@ -57,13 +57,13 @@ M1, M2 and M3 can run in parallel (one partner on engines, one on design).
 **Done when:** `hands/v1.json` is committed, spots reviewed by both partners, `poker-reviewer` agent passes.
 
 ## M3 — Casino design system (`components/casino`)
-- [ ] Color tokens + fonts from `docs/DESIGN.md` wired into Tailwind and `globals.css`
-- [ ] Textures: night spotlight background, felt with vignette + noise, Deco corner ornament SVG
-- [ ] Components: `NeonMarquee`, `FeltTable`, `PlayingCard` (+ flip), `Chip`/`ChipStack`, `ChipSlider`, `ActionButtons`, `DealerButton`, `Scoreboard`, `VerdictStamp`, `DecoPanel`, `RouletteLoader`, `SoundToggle`
-- [ ] shadcn primitives restyled (button, dialog, tabs, toggle)
-- [ ] `/styleguide` page showing every component and state
-- [ ] Reduced-motion handling; contrast checked
-- [ ] Lobby page `/` with marquee and TAKE A SEAT
+- [x] Color tokens + fonts from `docs/DESIGN.md` wired into Tailwind and `globals.css`
+- [x] Textures: night spotlight background, felt with vignette + noise, Deco corner ornament SVG
+- [x] Components: `NeonMarquee`, `FeltTable`, `PlayingCard` (+ flip), `Chip`/`ChipStack`, `ChipSlider`, `ActionButtons`, `DealerButton`, `Scoreboard`, `VerdictStamp`, `DecoPanel`, `RouletteLoader`, `SoundToggle`
+- [x] shadcn primitives restyled (button, dialog, tabs, toggle)
+- [x] `/styleguide` page showing every component and state
+- [x] Reduced-motion handling; contrast checked
+- [x] Lobby page `/` with marquee and TAKE A SEAT
 
 **Done when:** opening `/` and `/styleguide` feels like a casino floor, and `casino-ui-reviewer` passes.
 

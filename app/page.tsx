@@ -8,11 +8,19 @@ export default function Lobby() {
       <Bokeh />
       <NeonMarquee subtitle="The probability table" />
 
-      <div aria-hidden className="flex items-end gap-2">
-        <Chip color="black" size={34} className="-rotate-12" />
-        <PlayingCard card="Ah" size="sm" className="-rotate-6" />
-        <PlayingCard card="Kh" size="sm" className="rotate-6" />
-        <Chip color="red" size={34} className="rotate-12" />
+      {/* A strip of table under the lamp: felt, gold inlay, mahogany rail. */}
+      <div
+        aria-hidden
+        className="w-full max-w-md rounded-[50%] bg-[linear-gradient(180deg,#5a3020,var(--mahogany)_45%,#24120b)] p-2 shadow-[0_14px_40px_rgb(0_0_0/0.7)]"
+      >
+        <div className="rounded-[50%] p-[2px] ring-1 ring-gold/80">
+          <div className="felt flex items-center justify-center gap-3 rounded-[50%] py-5 shadow-[inset_0_0_30px_rgb(0_0_0/0.55)]">
+            <Chip color="black" size={34} className="-rotate-12" />
+            <PlayingCard card="Ah" size="md" className="-rotate-6" />
+            <PlayingCard card="Kh" size="md" className="rotate-6" />
+            <Chip color="red" size={34} className="rotate-12" />
+          </div>
+        </div>
       </div>
 
       <p className="font-display text-center text-2xl tracking-[0.08em] text-ivory uppercase sm:text-3xl">

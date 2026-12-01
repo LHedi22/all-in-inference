@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cinzel, Inter, JetBrains_Mono, Monoton } from "next/font/google";
+import { MotionProvider } from "@/components/casino/motion-provider";
 import "./globals.css";
 
 const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: ["600", "700"] });
@@ -22,7 +23,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${cinzel.variable} ${monoton.variable} ${inter.variable} ${jetbrains.variable} h-full`}
     >
-      <body className="bg-casino-floor flex min-h-full flex-col">{children}</body>
+      <body className="bg-casino-floor flex min-h-full flex-col">
+        <MotionProvider>{children}</MotionProvider>
+      </body>
     </html>
   );
 }

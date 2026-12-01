@@ -77,8 +77,8 @@ export function StyleguideDemo() {
       </div>
 
       <Section title="Neon marquee">
-        <NeonMarquee subtitle="The probability table" />
-        <NeonMarquee text="PIT BOSS BOARD" size="md" />
+        <NeonMarquee subtitle="The probability table" as="p" />
+        <NeonMarquee text="PIT BOSS BOARD" size="md" as="p" />
       </Section>
 
       <Section title="Colour tokens">
@@ -115,7 +115,7 @@ export function StyleguideDemo() {
         ))}
         <PlayingCard size="lg" card="As" faceDown={faceDown} />
         <PlayingCard size="sm" />
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="flex w-full min-w-0 flex-wrap justify-center gap-2">
           <Button variant="outline" onClick={() => setFaceDown((v) => !v)}>
             Flip
           </Button>
@@ -168,7 +168,7 @@ export function StyleguideDemo() {
         <div className="flex w-full max-w-md flex-col gap-6">
           <ChipSlider value={estimate} onChange={setEstimate} />
           <ActionButtons
-            hint="Pot odds 33.3% — call 50 to win 150"
+            hint="Pot odds 33.3% — call 50 pts into a 150-pt pot"
             onCall={() => setLastAction("CALL")}
             onFold={() => setLastAction("FOLD")}
           />
@@ -205,7 +205,7 @@ export function StyleguideDemo() {
 
       <Section title="Verdict stamp">
         <VerdictStamp reject={reject} />
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="flex w-full min-w-0 flex-wrap justify-center gap-2">
           <Button variant="outline" onClick={() => setReject(true)}>
             Reject
           </Button>
@@ -256,7 +256,7 @@ export function StyleguideDemo() {
           <DialogTrigger render={<Button variant="secondary" />}>Open dialog</DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle className="font-display tracking-[0.08em] text-gold uppercase">
+              <DialogTitle>
                 Close the table?
               </DialogTitle>
               <DialogDescription className="text-ivory/85">

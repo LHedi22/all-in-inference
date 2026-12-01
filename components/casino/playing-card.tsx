@@ -3,7 +3,8 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
-const SUIT_SYMBOL = { c: "♣", d: "♦", h: "♥", s: "♠" } as const;
+// U+FE0E forces text (not emoji) presentation on phones.
+const SUIT_SYMBOL = { c: "\u2663\uFE0E", d: "\u2666\uFE0E", h: "\u2665\uFE0E", s: "\u2660\uFE0E" } as const;
 const SUIT_NAME = { c: "clubs", d: "diamonds", h: "hearts", s: "spades" } as const;
 const RANK_LABEL: Record<string, string> = { T: "10" };
 const RANK_NAME: Record<string, string> = {
@@ -36,7 +37,7 @@ interface PlayingCardProps {
 
 const SIZES = {
   sm: "w-10 h-14 text-sm",
-  md: "w-14 h-20 text-lg sm:w-16 sm:h-[5.5rem]",
+  md: "w-12 h-[4.25rem] text-base min-[380px]:w-14 min-[380px]:h-20 min-[380px]:text-lg sm:w-16 sm:h-[5.5rem]",
   lg: "w-20 h-28 text-2xl sm:w-24 sm:h-36",
 };
 
