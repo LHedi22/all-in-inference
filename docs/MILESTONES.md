@@ -72,9 +72,9 @@ M1, M2 and M3 can run in parallel (one partner on engines, one on design).
 - [x] RLS policies exactly as in `docs/ARCHITECTURE.md`
 - [x] Supabase clients: server (service role), browser (anon), SSR auth helper
 - [ ] Host magic-link login; `/host` page to create a session (title, μ₀, p₀, α, confidence) and get a join code
-- [ ] `submitResponse` Server Action: zod → session open → recompute derived values → quality flags → transactional insert → result payload
-- [ ] Per-IP rate limit
-- [ ] Tests for the action's pure parts (scoring, flags)
+- [x] `submitResponse` Server Action: zod → session open → recompute derived values → quality flags → transactional insert → result payload
+- [x] Per-IP rate limit
+- [x] Tests for the action's pure parts (scoring, flags)
 
 **Done when:** a script can submit a response and it appears in Supabase with correct derived values; anon cannot insert directly.
 
