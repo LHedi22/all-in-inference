@@ -110,7 +110,7 @@ Tests: reproduce ≥ 3 textbook/course examples to 4 decimals; cross-check one d
 
 1. `/play/[code]` loads session + hand file; creates `device_id` if missing.
 2. Player answers 5 spots; state stays client-side until submit.
-3. `submitResponse`: zod → session open? → recompute derived values → quality flags → insert responses + answers in one transaction → return result card data.
+3. `submitResponse`: zod → per-IP rate limit → session open? → recompute derived values → quality flags → insert responses + answers in one transaction (the `submit_response()` Postgres function, callable only by `service_role`; it re-checks the session is open under a row lock) → return result card data.
 4. Postgres insert → Realtime → `/host/[code]` appends row → recomputes stats client-side.
 
 ## Security
