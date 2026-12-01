@@ -126,6 +126,21 @@ Tests: reproduce ≥ 3 textbook/course examples to 4 decimals; cross-check one d
 - Hand answered in < 1.5 s = rushed; ≥ 2 rushed hands → flagged.
 - Same estimate on all 5 hands → flagged.
 - Dashboard toggle to include flagged rows; slides report exclusions.
+- Hand clock starts when the last card has landed (after the previous hand's exit), not at the tap.
+- CALL/FOLD are ignored until the cards have landed and the slider was set on that hand: no default
+  50% is ever recorded, and a double-tap cannot answer the next hand blind.
+
+## Known limitations (for the slides)
+
+- Pot odds are shown on every hand (IDEA.md). They sit next to the slider and can anchor estimates
+  (mean pot odds 41.7% vs mean true equity 51.9% → pulls μ down, against H₁), and they make the key
+  decision a comparison with a displayed threshold.
+- One practice hand with feedback (guess vs true chance) precedes the study; it can be skipped and
+  skipping is not recorded.
+- Fixed hand order for everyone; order/learning effects are part of the protocol, not separated.
+- After submitting, each player sees the true odds of the five hands; neighbours in the room can see
+  phones. Ask players to keep results private until the table closes. The share image omits per-hand odds.
+- `time_ms` is measured on the client; it is used only for the rushed flag.
 
 ## Presentation safety
 

@@ -34,7 +34,7 @@ export function FeltTable({ opponent, board, pot, hero, className, children, com
           className={cn(
             "felt relative flex flex-col items-center justify-between rounded-[46%/38%] shadow-[inset_0_0_60px_rgb(0_0_0/0.55)] sm:rounded-[50%]",
             compact
-              ? "min-h-0 gap-2.5 px-4 py-5 sm:px-12 sm:py-7"
+              ? "min-h-0 gap-2.5 px-4 py-5 sm:px-12 sm:py-7 [@media(max-height:720px)]:gap-1.5 [@media(max-height:720px)]:py-3"
               : "min-h-[26rem] gap-4 px-4 py-8 sm:min-h-[22rem] sm:px-16 sm:py-10",
           )}
         >

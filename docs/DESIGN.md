@@ -56,7 +56,7 @@ Rules: gold is an accent, max ~10% of the screen. Text on felt or night is `--iv
 | `FeltTable` | Oval felt with rail; slots for board cards, hero cards, pot |
 | `PlayingCard` | SVG card, ivory face, classic suit pips, red/black suits; back = velvet + gold Deco pattern. Flip animation |
 | `ChipStack` / `Chip` | SVG casino chips (edge stripes, denomination ring); stacks for the pot |
-| `ChipSlider` | The win-chance input (0–100%): a draggable chip on a gold track; the number shown big in mono; haptic `navigator.vibrate(5)` on mobile every 5% |
+| `ChipSlider` | The win-chance input (0–100%): a draggable chip on a gold track; the number shown big in mono; haptic `navigator.vibrate(5)` on mobile every 5%. Starts **unset** ("—%", no thumb, no fill) on every hand so no default anchors the guess; CALL/FOLD stay disabled until it is set |
 | `ActionButtons` | CALL (gold, filled) / FOLD (velvet, outlined) — large, thumb-friendly, embossed |
 | `DealerButton` | Round white "D" puck used as step indicator (hand 1–5) |
 | `Scoreboard` | Mechanical/LED-style number tiles for n, x̄, p̂, p-values; digits roll when values change |

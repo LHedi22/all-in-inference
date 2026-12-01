@@ -60,7 +60,7 @@ export function NeonMarquee({
             aria-label={text}
             style={flicker}
             className={cn(
-              "font-neon animate-neon-flicker text-center leading-tight",
+              "font-neon animate-neon-flicker text-center leading-tight [word-spacing:0.35em]",
               size === "lg"
                 ? "text-[clamp(1.6rem,9vw,2.25rem)] sm:text-6xl md:text-7xl"
                 : "text-[clamp(1.25rem,6.5vw,1.5rem)] sm:text-4xl",
@@ -69,7 +69,7 @@ export function NeonMarquee({
             <span aria-hidden className="inline-block whitespace-nowrap text-[#ff8da0] [text-shadow:0_0_4px_#fff,0_0_10px_var(--neon-red),0_0_24px_var(--neon-red),0_0_48px_var(--neon-red)]">
               {first}
             </span>{" "}
-            <span aria-hidden className="inline-block whitespace-nowrap sm:ml-[0.3em] text-[#b8fff8] [text-shadow:0_0_4px_#fff,0_0_10px_var(--neon-teal),0_0_24px_var(--neon-teal),0_0_48px_var(--neon-teal)]">
+            <span aria-hidden className="inline-block whitespace-nowrap ml-[0.3em] text-[#b8fff8] [text-shadow:0_0_4px_#fff,0_0_10px_var(--neon-teal),0_0_24px_var(--neon-teal),0_0_48px_var(--neon-teal)]">
               {rest.join(" ")}
             </span>
           </Tag>

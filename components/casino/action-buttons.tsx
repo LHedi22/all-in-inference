@@ -6,7 +6,7 @@ interface ActionButtonsProps {
   onCall: () => void;
   onFold: () => void;
   disabled?: boolean;
-  /** e.g. "Pot odds 33.3% — call 50 pts into a 150-pt pot". */
+  /** e.g. "Pot odds 33.3% · call 50 pts to win 100 pts" (pot odds = call ÷ (pot + call)). */
   hint?: string;
   className?: string;
 }
@@ -18,7 +18,7 @@ const base =
 export function ActionButtons({ onCall, onFold, disabled, hint, className }: ActionButtonsProps) {
   return (
     <div className={cn("w-full", className)}>
-      {hint ? <p className="text-smoke mb-2 text-center font-mono text-sm">{hint}</p> : null}
+      {hint ? <p className="text-smoke mb-2 text-center font-mono text-sm min-[380px]:text-base">{hint}</p> : null}
       <div className="flex gap-3">
         <button
           type="button"

@@ -3,11 +3,20 @@
 import { useId, useRef } from "react";
 import { cn } from "@/lib/utils";
 
+/** Keys that change a range input's value (Tab etc. must not count as setting it). */
+const VALUE_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
+
 interface ChipSliderProps {
   value: number;
   onChange: (value: number) => void;
   label?: string;
   className?: string;
+  /**
+   * Not set yet on this hand: shows "—%" with no thumb or fill, so no default value anchors the
+   * player. Any press or key on the track counts as setting it (so 50 can be chosen on purpose).
+   */
+  untouched?: boolean;
+  onInteract?: () => void;
 }
 
 /**
@@ -19,6 +28,8 @@ export function ChipSlider({
   onChange,
   label = "Your chance of winning",
   className,
+  untouched = false,
+  onInteract,
 }: ChipSliderProps) {
   const id = useId();
   const lastBucket = useRef(Math.floor(value / 5));
@@ -40,10 +51,10 @@ export function ChipSlider({
         </label>
         <output
           htmlFor={id}
-          className="font-mono tabular text-5xl leading-none font-bold text-ivory"
+          className="font-mono tabular text-5xl leading-none font-bold text-ivory [@media(max-height:720px)]:text-4xl"
           aria-live="off"
         >
-          {value}
+          {untouched ? <span className="text-smoke">—</span> : value}
           <span className="text-gold text-3xl">%</span>
         </output>
       </div>
@@ -52,7 +63,7 @@ export function ChipSlider({
         <div className="absolute inset-x-0 top-1/2 h-2.5 -translate-y-1/2 rounded-full bg-black/60 ring-1 ring-gold/60" />
         <div
           className="absolute top-1/2 left-0 h-2.5 -translate-y-1/2 rounded-full bg-gradient-to-r from-gold/70 to-gold-soft"
-          style={{ width: `${value}%` }}
+          style={{ width: untouched ? 0 : `${value}%` }}
         />
         {/* ticks every 10% */}
         <div aria-hidden className="absolute inset-x-0 top-[calc(50%+10px)] flex justify-between px-px">
@@ -68,8 +79,13 @@ export function ChipSlider({
           step={1}
           value={value}
           onChange={(e) => handle(Number(e.target.value))}
-          aria-valuetext={`${value} percent`}
+          onPointerDown={onInteract}
+          onKeyDown={(e) => {
+            if (VALUE_KEYS.has(e.key)) onInteract?.();
+          }}
+          aria-valuetext={untouched ? "not set yet" : `${value} percent`}
           className={cn(
+            untouched && "[&::-moz-range-thumb]:opacity-0 [&::-webkit-slider-thumb]:opacity-0",
             "absolute inset-0 w-full cursor-pointer appearance-none bg-transparent",
             "[&::-webkit-slider-thumb]:size-11 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full",
             "[&::-webkit-slider-thumb]:border-[5px] [&::-webkit-slider-thumb]:border-dashed [&::-webkit-slider-thumb]:border-ivory",

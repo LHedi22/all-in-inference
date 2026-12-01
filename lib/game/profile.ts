@@ -18,13 +18,13 @@ export function classifyProfile(meanError: number, meanAbsError: number): Profil
   if (meanError >= BIAS_PP) {
     return {
       title: "Overconfident Shark",
-      blurb: "You rated your hands higher than they really were.",
+      blurb: "On average, you rated your hands higher than they really were.",
     };
   }
   if (meanError <= -BIAS_PP) {
     return {
       title: "Cautious Rock",
-      blurb: "You gave your hands less credit than they deserved.",
+      blurb: "On average, you gave your hands less credit than they deserved.",
     };
   }
   return {

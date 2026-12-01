@@ -10,7 +10,8 @@ import type { SubmitErrorCode, SubmitResponse, SubmitResult } from "./submit";
 export type Phase =
   | { name: "seat" }
   | { name: "tutorial"; revealed: { estimate: number; decision: Action } | null }
-  | { name: "hand"; index: number; shownAt: number }
+  /** `dealt` = cards have landed; CALL/FOLD are ignored before that (no double-tap into a hand). */
+  | { name: "hand"; index: number; shownAt: number; dealt: boolean }
   | { name: "submitting" }
   | { name: "result"; result: SubmitResult; already: boolean }
   | { name: "error"; error: SubmitErrorCode; message: string };
@@ -21,6 +22,8 @@ export interface PlayState {
   playedBefore: boolean | null;
   /** Current slider value, whole percent. */
   estimate: number;
+  /** The slider was set on this hand. Untouched = no answer yet, so a default 50 is never recorded. */
+  touched: boolean;
   answers: AnswerInput[];
 }
 
@@ -39,7 +42,15 @@ export type PlayAction =
 export const START_ESTIMATE = 50;
 
 export function initialPlayState(total: number): PlayState {
-  return { phase: { name: "seat" }, total, playedBefore: null, estimate: START_ESTIMATE, answers: [] };
+  return { phase: { name: "seat" }, total, playedBefore: null, estimate: START_ESTIMATE, touched: false, answers: [] };
+}
+
+/** Whether CALL/FOLD would be accepted right now (for disabling the buttons). */
+export function canAct(s: PlayState): boolean {
+  const p = s.phase;
+  if (p.name === "hand") return p.dealt && s.touched;
+  if (p.name === "tutorial") return !p.revealed && s.touched;
+  return false;
 }
 
 function clampPct(v: number): number {
@@ -51,26 +62,32 @@ export function playReducer(s: PlayState, a: PlayAction): PlayState {
   switch (a.type) {
     case "seat":
       if (p.name !== "seat") return s;
-      return { ...s, playedBefore: a.playedBefore, estimate: START_ESTIMATE, phase: { name: "tutorial", revealed: null } };
+      return {
+        ...s,
+        playedBefore: a.playedBefore,
+        estimate: START_ESTIMATE,
+        touched: false,
+        phase: { name: "tutorial", revealed: null },
+      };
 
     case "setEstimate":
       if (p.name !== "tutorial" && p.name !== "hand" && p.name !== "seat") return s;
-      return { ...s, estimate: clampPct(a.value) };
+      return { ...s, estimate: clampPct(a.value), touched: true };
 
     case "tutorialAct":
-      if (p.name !== "tutorial" || p.revealed) return s;
+      if (!canAct(s) || p.name !== "tutorial") return s;
       return { ...s, phase: { name: "tutorial", revealed: { estimate: s.estimate, decision: a.decision } } };
 
     case "tutorialDone":
       if (p.name !== "tutorial") return s;
-      return { ...s, estimate: START_ESTIMATE, phase: { name: "hand", index: 0, shownAt: a.now } };
+      return { ...s, estimate: START_ESTIMATE, touched: false, phase: { name: "hand", index: 0, shownAt: a.now, dealt: false } };
 
     case "handShown":
-      if (p.name !== "hand" || p.index !== a.index) return s;
-      return { ...s, phase: { ...p, shownAt: a.now } };
+      if (p.name !== "hand" || p.index !== a.index || p.dealt) return s;
+      return { ...s, phase: { ...p, shownAt: a.now, dealt: true } };
 
     case "act": {
-      if (p.name !== "hand") return s;
+      if (!canAct(s) || p.name !== "hand") return s;
       const answer: AnswerInput = {
         handIndex: p.index,
         estimate: s.estimate,
@@ -83,7 +100,9 @@ export function playReducer(s: PlayState, a: PlayAction): PlayState {
         ...s,
         answers,
         estimate: START_ESTIMATE,
-        phase: next < s.total ? { name: "hand", index: next, shownAt: a.now } : { name: "submitting" },
+        touched: false,
+        phase:
+          next < s.total ? { name: "hand", index: next, shownAt: a.now, dealt: false } : { name: "submitting" },
       };
     }
 

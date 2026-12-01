@@ -45,7 +45,10 @@ export function TableMessage({ kind, code }: { kind: Kind; code?: string }) {
           {kind === "invalid" ? (
             <JoinForm />
           ) : (
-            <Link href="/" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full")}>
+            <Link
+              href="/"
+              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full")}
+            >
               Back to the lobby
             </Link>
           )}

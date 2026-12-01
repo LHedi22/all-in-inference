@@ -168,7 +168,7 @@ export function StyleguideDemo() {
         <div className="flex w-full max-w-md flex-col gap-6">
           <ChipSlider value={estimate} onChange={setEstimate} />
           <ActionButtons
-            hint="Pot odds 33.3% — call 50 pts into a 150-pt pot"
+            hint="Pot odds 33.3% · call 50 pts to win 100 pts"
             onCall={() => setLastAction("CALL")}
             onFold={() => setLastAction("FOLD")}
           />
