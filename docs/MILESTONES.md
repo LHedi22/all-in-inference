@@ -35,12 +35,12 @@ M1, M2 and M3 can run in parallel (one partner on engines, one on design).
 **Done when:** a pushed commit deploys to Vercel and CI runs green.
 
 ## M1 — Stats engine (`lib/stats`)
-- [ ] `describe(xs)`: n, mean, sd (n−1), se
-- [ ] `tMeanInference` with `alt: greater | less | two-sided`
-- [ ] `zPropInference` (Wald CI, p₀ in test SE)
-- [ ] `checks`: sample size, success/failure counts, 3-SD outliers
-- [ ] `interpret()`: plain-language sentences, banned wording enforced by a test
-- [ ] Tests: ≥ 3 textbook/course examples reproduced to 4 decimals; edge cases (n = 1, sd = 0, p̂ = 0 or 1)
+- [x] `describe(xs)`: n, mean, sd (n−1), se
+- [x] `tMeanInference` with `alt: greater | less | two-sided`
+- [x] `zPropInference` (Wald CI, p₀ in test SE)
+- [x] `checks`: sample size, success/failure counts, 3-SD outliers
+- [x] `interpret()`: plain-language sentences, banned wording enforced by a test
+- [x] Tests: ≥ 3 textbook/course examples reproduced to 4 decimals; edge cases (n = 1, sd = 0, p̂ = 0 or 1)
 - [ ] Cross-check one random dataset with R/Excel and save the expected numbers as a fixture
 
 **Done when:** coverage of `lib/stats` ≥ 95% and `stats-reviewer` agent finds no issues.
