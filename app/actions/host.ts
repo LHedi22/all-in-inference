@@ -1,20 +1,13 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { generateSessionCode } from "@/lib/game/session-code";
+import { siteOrigin } from "@/lib/site-url";
+import { sessionCodeSchema } from "./submit-response-schema";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient, getHost } from "@/lib/supabase/server";
 import { createSessionSchema, formValues, hostLoginSchema, type FormState } from "./host-schema";
-
-async function siteOrigin(): Promise<string> {
-  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
-}
 
 /** Emails the host a magic sign-in link. */
 export async function sendMagicLink(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -80,4 +73,23 @@ export async function signOut(): Promise<void> {
   const supabase = await createSupabaseServerClient();
   await supabase.auth.signOut();
   redirect("/host/login");
+}
+
+/** Closes a table: no new responses are accepted, n is frozen. Scoped to the signed-in host's own sessions. */
+export async function closeSession(code: string): Promise<{ ok: boolean; message?: string }> {
+  const parsed = sessionCodeSchema.safeParse(code);
+  if (!parsed.success) return { ok: false, message: "That table code isn't valid." };
+  const { user } = await getHost();
+  if (!user) return { ok: false, message: "Your sign-in expired. Sign in again to close the table." };
+  const { data, error } = await createAdminClient()
+    .from("sessions")
+    .update({ status: "closed" })
+    .eq("code", parsed.data)
+    .eq("host_id", user.id)
+    .select("id");
+  if (error || !data?.length) {
+    if (error) console.error("closeSession failed", error.message);
+    return { ok: false, message: "Could not close the table. Please try again." };
+  }
+  return { ok: true };
 }
