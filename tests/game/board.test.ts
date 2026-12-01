@@ -58,6 +58,23 @@ describe("computeBoard", () => {
     expect(text).not.toMatch(/accept H₀|chance that μ|probability that μ/i);
   });
 
+  it("pins a worked example (checked with jStat): t on [4, −2, 10, 6], z on 3 of 4", () => {
+    const b = computeBoard([row(1, 4, true), row(2, -2, true), row(3, 10, false), row(4, 6, true)], params, false);
+    expect(b.mean.mean).toBeCloseTo(4.5, 10);
+    expect(b.mean.sd).toBeCloseTo(5, 10);
+    expect(b.mean.se).toBeCloseTo(2.5, 10);
+    expect(b.mean.df).toBe(3);
+    expect(b.mean.tStat).toBeCloseTo(1.8, 10);
+    expect(b.mean.pValue).toBeCloseTo(0.0848, 4);
+    expect(b.mean.ci![0]).toBeCloseTo(4.5 - 3.18245 * 2.5, 3);
+    expect(b.mean.ci![1]).toBeCloseTo(4.5 + 3.18245 * 2.5, 3);
+    expect(b.mean.reject).toBe(false);
+    expect(b.prop.pHat).toBe(0.75);
+    expect(b.prop.zStat).toBeCloseTo(1, 10);
+    expect(b.prop.pValue).toBeCloseTo(0.1587, 4);
+    expect(b.prop.reject).toBe(false);
+  });
+
   it("handles an empty table without throwing", () => {
     const b = computeBoard([], params, false);
     expect(b.n).toBe(0);
@@ -111,9 +128,12 @@ describe("boardCsv", () => {
   };
 
   it("has one row per response, answers in hand order, 1/0 booleans, full-precision numbers", () => {
-    const csv = boardCsv([exportRow], [0.8739, 0.5509]);
+    const csv = boardCsv([exportRow], [
+      { trueEquity: 0.8739, correctAction: "call", isKeySpot: false },
+      { trueEquity: 0.5509, correctAction: "fold", isKeySpot: true },
+    ]);
     const [header, line] = csv.trim().split("\r\n");
-    expect(header.split(",").slice(0, 7)).toEqual([
+    expect(header.split(",").slice(0, 8)).toEqual([
       "response_id",
       "created_at",
       "mean_error_pp",
@@ -121,14 +141,16 @@ describe("boardCsv", () => {
       "flagged",
       "played_before",
       "device_type",
+      "key_hand",
     ]);
-    expect(header).toContain("estimate_1,decision_1,time_ms_1,true_equity_pct_1");
+    expect(header).toContain("estimate_1,decision_1,time_ms_1,true_equity_pct_1,correct_decision_1");
     const cells = line.split(",");
     expect(cells[2]).toBe("4.123456789");
     expect(cells[3]).toBe("1");
     expect(cells[4]).toBe("0");
-    expect(cells.slice(7, 11)).toEqual(["80", "call", "1500", "87.39"]);
-    expect(cells.slice(11, 15)).toEqual(["50", "fold", "2000", "55.09"]);
+    expect(cells[7]).toBe("2");
+    expect(cells.slice(8, 13)).toEqual(["80", "call", "1500", "87.39", "call"]);
+    expect(cells.slice(13, 18)).toEqual(["50", "fold", "2000", "55.09", "fold"]);
   });
 
   it("quotes cells that contain commas, quotes or newlines", () => {

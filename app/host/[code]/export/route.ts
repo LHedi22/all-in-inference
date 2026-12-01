@@ -23,15 +23,15 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ cod
   const parsed = sessionCodeSchema.safeParse((await params).code);
   if (!parsed.success) return new NextResponse("Not found", { status: 404 });
   const code = parsed.data;
-  const equities = (version: string) => (HAND_FILES[version] ?? HAND_FILES.v1).spots.map((s) => s.trueEquity);
+  const spots = (version: string) => (HAND_FILES[version] ?? HAND_FILES.v1).spots;
 
   if (code === DEMO_CODE && demoTableEnabled()) {
     const rows = fixtureRows(60, 244).map((r) => ({ ...r, answers: [] }));
-    return csvResponse(boardCsv(rows, equities("v1")), code);
+    return csvResponse(boardCsv(rows, spots("v1")), code);
   }
   if (!hasSupabaseEnv()) return new NextResponse("Backend not configured", { status: 503 });
 
   const data = await loadExportRows(code);
   if (!data) return new NextResponse("Not found", { status: 404 });
-  return csvResponse(boardCsv(data.rows, equities(data.session.handSetVersion)), code);
+  return csvResponse(boardCsv(data.rows, spots(data.session.handSetVersion)), code);
 }

@@ -118,12 +118,21 @@ function pct(x: number): string {
   return String(Number((x * 100).toFixed(10)));
 }
 
+/** What the CSV needs from each spot of the hand file. */
+export interface CsvSpot {
+  trueEquity: number;
+  correctAction: "call" | "fold";
+  isKeySpot: boolean;
+}
+
 /**
  * CSV for Excel/R: one row per response (the unit of analysis), the five answers side by side,
- * and each hand's true equity so mean_error can be recomputed by hand.
+ * and each hand's true equity and correct action, so mean_error (average of estimate − true equity)
+ * and key_decision_correct (decision on the key hand = its correct action) can be recomputed by hand.
  */
-export function boardCsv(rows: readonly ExportRow[], trueEquity: readonly number[]): string {
-  const hands = trueEquity.length;
+export function boardCsv(rows: readonly ExportRow[], spots: readonly CsvSpot[]): string {
+  const hands = spots.length;
+  const keyHand = spots.findIndex((s) => s.isKeySpot) + 1;
   const header = [
     "response_id",
     "created_at",
@@ -132,18 +141,20 @@ export function boardCsv(rows: readonly ExportRow[], trueEquity: readonly number
     "flagged",
     "played_before",
     "device_type",
+    "key_hand",
     ...Array.from({ length: hands }, (_, i) => [
       `estimate_${i + 1}`,
       `decision_${i + 1}`,
       `time_ms_${i + 1}`,
       `true_equity_pct_${i + 1}`,
+      `correct_decision_${i + 1}`,
     ]).flat(),
   ];
   const lines = rows.map((r) => {
     const byHand = new Map(r.answers.map((a) => [a.hand_index, a]));
     const answerCells = Array.from({ length: hands }, (_, i) => {
       const a = byHand.get(i);
-      return [a?.estimate ?? "", a?.decision ?? "", a?.time_ms ?? "", pct(trueEquity[i])];
+      return [a?.estimate ?? "", a?.decision ?? "", a?.time_ms ?? "", pct(spots[i].trueEquity), spots[i].correctAction];
     }).flat();
     return [
       r.id,
@@ -153,6 +164,7 @@ export function boardCsv(rows: readonly ExportRow[], trueEquity: readonly number
       r.flagged,
       r.played_before,
       r.device_type,
+      keyHand,
       ...answerCells,
     ]
       .map(cell)

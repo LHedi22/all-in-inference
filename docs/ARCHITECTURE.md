@@ -145,3 +145,5 @@ Tests: reproduce ≥ 3 textbook/course examples to 4 decimals; cross-check one d
 ## Presentation safety
 
 - Close session = frozen n. CSV export (responses + answers). Offline fixture session for the live demo if Wi-Fi fails.
+  - CSV (`/host/[code]/export`, host only): one row per response, flagged rows included and marked; per hand `estimate_k, decision_k, time_ms_k, true_equity_pct_k, correct_decision_k`, plus `key_hand`, so `mean_error` and `key_decision_correct` can be recomputed in Excel.
+  - Rehearsal board: `/host/DEMO` with `ALLOW_DEMO_TABLE=1` streams seeded fixture rows (no backend), for screenshots and practice; never enabled in production.
