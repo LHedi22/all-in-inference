@@ -1,0 +1,5 @@
+node_modules
+.next
+pnpm-lock.yaml
+hands/v1.json
+coverage

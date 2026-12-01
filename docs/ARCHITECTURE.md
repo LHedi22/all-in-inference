@@ -1,0 +1,129 @@
+# Architecture — All-In Inference
+
+Guiding rule: everything that must be correct (true equities, correct decisions, formulas) is fixed and unit-tested ahead of time; everything live (dashboard numbers, simulations) is recomputed in the browser from raw responses.
+
+## Key decisions
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Architecture | Modular monolith: one Next.js app (App Router) | Two people, ~2 weeks; nothing extra to deploy |
+| Database + realtime | Supabase (Postgres + Realtime + Auth) | Live updates without a WebSocket server |
+| Hosting | Vercel + Supabase cloud | Free tiers, preview URL per branch |
+| Writes | Server Actions + zod + service-role key | Data can't be forged from the browser |
+| Dashboard reads | Realtime subscription + client-side recompute | n < ~1,000, recomputing is instant |
+| Hand equities | Precomputed offline, committed in `hands/v1.json` | Same 5 hands for everyone |
+| Stats | Hand-written TS; jStat only for quantiles/CDFs | Formulas visible and explainable |
+| Simulation lab | Browser Web Worker | No server cost, UI never freezes |
+| Player identity | Anonymous `device_id`, one response per session | Independence assumption |
+| Host identity | Supabase magic link | Only hosts create/close/export sessions |
+
+## System
+
+```
+Player phone (/play/[code]) --answers--> submitResponse (Server Action, Vercel)
+                                              | uses lib/poker + hands/v1.json
+                                              v insert (service role)
+                                         Supabase Postgres (RLS)
+                                              | insert event
+                                              v
+                                         Supabase Realtime --pushes rows--> Host dashboard (/host/[code])
+Shared engines (lib/stats, lib/sim) are bundled into the browser for the dashboard and the Simulation lab (Web Worker).
+```
+
+## Data model
+
+**sessions**
+| Column | Type | Notes |
+| --- | --- | --- |
+| id | uuid PK | |
+| code | text unique | Join code, e.g. `/play/K7Q2` |
+| title | text | |
+| host_id | uuid FK auth.users | |
+| hand_set_version | text | e.g. `v1` |
+| mu0 | numeric default 0 | H₀ for mean estimation error (pp) |
+| p0 | numeric default 0.5 | H₀ for correct-decision proportion |
+| alpha | numeric default 0.05 | |
+| conf_level | numeric default 0.95 | |
+| status | enum open/closed | Closed rejects new responses |
+| created_at | timestamptz | |
+
+**responses** — one per player per session (unit of analysis)
+| Column | Type | Notes |
+| --- | --- | --- |
+| id | uuid PK | |
+| session_id | uuid FK | UNIQUE(session_id, device_id) |
+| device_id | text | Random UUID from localStorage |
+| mean_error | numeric | Computed on server |
+| key_decision_correct | boolean | Computed on server |
+| played_before | boolean | Side variable |
+| device_type | enum touch/mouse | Limitations slide |
+| flagged | boolean default false | Excluded from inference by default |
+| created_at | timestamptz | |
+
+**answers** — raw per-hand inputs, PK (response_id, hand_index)
+| Column | Type | Notes |
+| --- | --- | --- |
+| response_id | uuid FK | |
+| hand_index | smallint 0–4 | |
+| estimate | smallint 0–100 | Win-chance guess, % |
+| decision | enum call/fold | |
+| time_ms | integer | Rushed-answer flag only |
+
+## Poker engine (`lib/poker`)
+
+- 5 spots, all post-flop (flop or turn), heads-up vs **one opponent holding a random hand**.
+- Equity = P(win) + ½·P(tie), by **exact enumeration** over all opponent hands × all runouts (flop ≈ 1,081 × 990 ≈ 1.07M evaluations; turn ≈ 45k). No preflop spots.
+- Correct decision: call iff equity > pot odds = toCall / (pot + toCall).
+- Exactly one **key spot** (`isKeySpot: true`) for the categorical variable; its equity ≥ 10 pp away from the pot-odds threshold.
+- Spot mix: strong, weak and near-50% hands.
+- `scripts/compute-equity.ts` writes `hands/v1.json`:
+
+```json
+{ "version": "v1", "spots": [ { "index": 0, "hero": ["Ah","Kh"], "board": ["Qh","7c","2h"], "pot": 100, "toCall": 50, "trueEquity": 0.0, "correctAction": "call", "isKeySpot": false } ] }
+```
+
+- Tests: known matchups, hero + villain equity = 1, Monte Carlo (1M) within 0.2 pp of exact.
+
+## Stats engine (`lib/stats`)
+
+Mean of estimation error (σ unknown):
+- CI: x̄ ± t(α/2, n−1) · s/√n
+- Test H₀: μ = μ₀ vs H₁: μ > μ₀; t = (x̄ − μ₀)/(s/√n); p = P(T(n−1) ≥ t)
+
+Proportion of correct decisions:
+- CI (Wald): p̂ ± z(α/2) · √(p̂(1−p̂)/n)
+- Test H₀: p = p₀ vs H₁: p > p₀; z = (p̂ − p₀)/√(p₀(1−p₀)/n); p = P(Z ≥ z)
+
+```ts
+tMeanInference(xs, { mu0, alpha, conf, alt }) // -> { n, mean, sd, se, df, tCrit, ci, tStat, pValue, reject, checks }
+zPropInference(successes, n, { p0, alpha, conf, alt }) // -> { n, pHat, se, zCrit, ci, zStat, pValue, reject, checks }
+interpret(result, context) // -> plain-language sentences
+```
+
+Checks: mean n ≥ 30 (else warn + histogram), outliers beyond 3 SD; proportion n·p̂, n(1−p̂) ≥ 10 for CI and n·p₀, n(1−p₀) ≥ 10 for test.
+Note on slides: a one-sided test at α corresponds to a (1−2α) two-sided interval.
+Tests: reproduce ≥ 3 textbook/course examples to 4 decimals; cross-check one dataset against R or Excel.
+
+## Request flow
+
+1. `/play/[code]` loads session + hand file; creates `device_id` if missing.
+2. Player answers 5 spots; state stays client-side until submit.
+3. `submitResponse`: zod → session open? → recompute derived values → quality flags → insert responses + answers in one transaction → return result card data.
+4. Postgres insert → Realtime → `/host/[code]` appends row → recomputes stats client-side.
+
+## Security
+
+- RLS on every table. `anon`: no insert/update. `anon` select: analytic columns of `responses` only (no `device_id`, no `answers`).
+- Hosts (`auth.uid() = host_id`) manage only their sessions.
+- Unique (session_id, device_id) + per-IP rate limit in the action.
+- No personal data stored (no names, emails, IPs).
+
+## Data quality (flag, never delete)
+
+- Hand answered in < 1.5 s = rushed; ≥ 2 rushed hands → flagged.
+- Same estimate on all 5 hands → flagged.
+- Dashboard toggle to include flagged rows; slides report exclusions.
+
+## Presentation safety
+
+- Close session = frozen n. CSV export (responses + answers). Offline fixture session for the live demo if Wi-Fi fails.
