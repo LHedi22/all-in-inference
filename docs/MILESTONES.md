@@ -91,14 +91,14 @@ M1, M2 and M3 can run in parallel (one partner on engines, one on design).
 **Done when:** a full game on a phone takes ~1 minute, feels like sitting at a casino table, and writes one correct row.
 
 ## M6 — Live dashboard (`/host/[code]`)
-- [ ] Realtime subscription + initial load; live player counter
-- [ ] QR code panel ("SCAN TO PLAY")
-- [ ] Overconfidence Table: chip-stack histogram, zero line, CI bracket, Scoreboard tiles, VerdictStamp
-- [ ] Decision Table: p̂ gauge, CI bracket, tiles, stamp
-- [ ] Assumption bulbs + interpretation text under each panel
-- [ ] Toggle: include flagged rows; show count excluded
-- [ ] Close session button; CSV export
-- [ ] Projector mode (big type, full screen)
+- [x] Realtime subscription + initial load; live player counter
+- [x] QR code panel ("SCAN TO PLAY")
+- [x] Overconfidence Table: chip-stack histogram, zero line, CI bracket, Scoreboard tiles, VerdictStamp
+- [x] Decision Table: p̂ gauge, CI bracket, tiles, stamp
+- [x] Assumption bulbs + interpretation text under each panel
+- [x] Toggle: include flagged rows; show count excluded
+- [x] Close session button; CSV export
+- [x] Projector mode (big type, full screen)
 
 **Done when:** 10 phones playing at once update the board within ~1 s and the numbers match the CSV recomputed in Excel.
 
