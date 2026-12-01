@@ -15,7 +15,7 @@ const buttonVariants = cva(
           "border-gold/60 bg-velvet text-ivory shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_3px_0_#2c060c] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_3px_0_#2c060c,0_0_14px_rgb(212_175_55/0.25)]",
         ghost: "text-gold-soft hover:bg-gold/10 aria-expanded:bg-gold/10",
         destructive:
-          "border-neon-red/70 bg-neon-red/10 text-[#ff7088] hover:bg-neon-red/20 focus-visible:ring-neon-red/30",
+          "border-neon-red/70 bg-neon-red/10 text-neon-red-text hover:bg-neon-red/20 focus-visible:ring-neon-red/30",
         link: "text-gold-soft normal-case tracking-normal underline-offset-4 hover:underline",
       },
       size: {

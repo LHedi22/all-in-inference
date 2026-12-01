@@ -5,8 +5,8 @@ import "./globals.css";
 
 const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: ["600", "700"] });
 const monoton = Monoton({ variable: "--font-monoton", subsets: ["latin"], weight: "400" });
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin", "greek"] });
+const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin", "greek"] });
 
 export const metadata: Metadata = {
   title: "All-In Inference",

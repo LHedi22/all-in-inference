@@ -4,9 +4,10 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { signOut } from "@/app/actions/host";
-import { DecoHeading, DecoPanel, RouletteLoader } from "@/components/casino";
+import { DecoPanel, NeonMarquee, RouletteLoader } from "@/components/casino";
+import { StatSymbol } from "@/components/casino/stat-symbol";
 import { Button } from "@/components/ui/button";
-import { formatLevel } from "@/lib/stats";
+import { formatLevel, formatPP } from "@/lib/stats";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { getHost } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -57,7 +58,7 @@ async function HostHome({ searchParams }: { searchParams: Promise<{ new?: string
 
       <DecoPanel title="Your tables">
         {error ? (
-          <p role="alert" className="text-[#ff7088]">
+          <p role="alert" className="text-neon-red-text">
             Could not load your tables.
           </p>
         ) : !sessions?.length ? (
@@ -78,7 +79,8 @@ async function HostHome({ searchParams }: { searchParams: Promise<{ new?: string
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate text-ivory">{s.title}</span>
                   <span className="text-smoke font-mono text-xs">
-                    μ₀ {s.mu0} pp · p₀ {s.p0} · α {s.alpha} · {formatLevel(s.conf_level)} CI
+                    <StatSymbol base="μ" sub="0" /> {formatPP(s.mu0)} · <StatSymbol base="p" sub="0" />{" "}
+                    {s.p0} · <StatSymbol base="α" /> {s.alpha} · {formatLevel(s.conf_level)} CI
                   </span>
                 </span>
                 <span
@@ -93,9 +95,10 @@ async function HostHome({ searchParams }: { searchParams: Promise<{ new?: string
                 </span>
                 <Link
                   href={`/host/${s.code}`}
-                  className="font-display text-sm tracking-[0.1em] text-gold-soft uppercase underline-offset-4 hover:underline"
+                  aria-label={`Open dashboard for table ${s.code}`}
+                  className="font-display inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm tracking-[0.1em] text-gold-soft uppercase underline-offset-4 hover:underline"
                 >
-                  Dashboard →
+                  Dashboard <span aria-hidden>→</span>
                 </Link>
                 {s.code === newCode ? (
                   <p role="status" className="w-full text-sm text-gold-soft">
@@ -114,7 +117,7 @@ async function HostHome({ searchParams }: { searchParams: Promise<{ new?: string
 export default function HostPage({ searchParams }: PageProps<"/host">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center gap-8 px-4 py-10">
-      <DecoHeading className="text-3xl">The Pit Boss</DecoHeading>
+      <NeonMarquee as="h1" text="PIT BOSS" size="md" subtitle="Host floor" />
       <Suspense fallback={<RouletteLoader label="Opening the pit…" />}>
         <HostHome searchParams={searchParams as Promise<{ new?: string }>} />
       </Suspense>

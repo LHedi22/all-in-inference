@@ -10,3 +10,5 @@ export { Scoreboard, ScoreTile } from "./scoreboard";
 export { VerdictStamp } from "./verdict-stamp";
 export { RouletteLoader } from "./roulette-loader";
 export { SoundToggle, useSoundEnabled } from "./sound-toggle";
+export * from "./stat-symbol";
+export * from "./submit-button";

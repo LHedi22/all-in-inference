@@ -1,12 +1,31 @@
 import { z } from "zod";
 
-/** Shared by the host actions and their forms. Form fields arrive as strings, hence coerce. */
+/** A numeric form field: rejects blanks (instead of coercing them to 0) with one friendly message. */
+function numberField(min: number, max: number, message: string, opts: { exclusive?: boolean } = {}) {
+  const n = z.number({ error: message }).refine(Number.isFinite, message);
+  return z
+    .string({ error: message })
+    .trim()
+    .min(1, message)
+    .transform(Number)
+    .pipe(
+      opts.exclusive
+        ? n.refine((v) => v > min && v < max, message)
+        : n.refine((v) => v >= min && v <= max, message),
+    );
+}
+
+/** Shared by the host actions and their forms. Form fields arrive as strings. */
 export const createSessionSchema = z.object({
-  title: z.string().trim().min(1, "Give the table a name").max(80, "80 characters at most"),
-  mu0: z.coerce.number().min(-50).max(50),
-  p0: z.coerce.number().gt(0, "p₀ must be between 0 and 1").lt(1, "p₀ must be between 0 and 1"),
-  alpha: z.coerce.number().min(0.001, "α between 0.001 and 0.2").max(0.2, "α between 0.001 and 0.2"),
-  conf: z.coerce.number().min(0.8, "Confidence between 80% and 99.9%").max(0.999, "Confidence between 80% and 99.9%"),
+  title: z
+    .string({ error: "Give the table a name" })
+    .trim()
+    .min(1, "Give the table a name")
+    .max(80, "80 characters at most"),
+  mu0: numberField(-50, 50, "Enter a number from −50 to 50 pp (0 = calibrated)"),
+  p0: numberField(0, 1, "Enter a decimal strictly between 0 and 1 (e.g. 0.5)", { exclusive: true }),
+  alpha: numberField(0.001, 0.2, "Enter a decimal from 0.001 to 0.2 (e.g. 0.05)"),
+  conf: numberField(0.8, 0.999, "Enter a decimal from 0.80 to 0.999 (e.g. 0.95)"),
 });
 export type CreateSessionInput = z.infer<typeof createSessionSchema>;
 
@@ -16,5 +35,18 @@ export const hostLoginSchema = z.object({
 
 export type FormState =
   | { status: "idle" }
-  | { status: "error"; message: string; fieldErrors?: Record<string, string[] | undefined> }
+  | {
+      status: "error";
+      message: string;
+      fieldErrors?: Record<string, string[] | undefined>;
+      /** What the user typed, so React's post-action form reset doesn't wipe it. */
+      values?: Record<string, string>;
+    }
   | { status: "sent"; email: string };
+
+/** String values of a submitted form (files dropped), for echoing back in an error state. */
+export function formValues(formData: FormData): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of formData) if (typeof v === "string" && !k.startsWith("$")) out[k] = v;
+  return out;
+}

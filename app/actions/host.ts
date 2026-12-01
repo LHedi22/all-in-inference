@@ -6,7 +6,7 @@ import { z } from "zod";
 import { generateSessionCode } from "@/lib/game/session-code";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient, getHost } from "@/lib/supabase/server";
-import { createSessionSchema, hostLoginSchema, type FormState } from "./host-schema";
+import { createSessionSchema, formValues, hostLoginSchema, type FormState } from "./host-schema";
 
 async function siteOrigin(): Promise<string> {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
@@ -19,8 +19,9 @@ async function siteOrigin(): Promise<string> {
 /** Emails the host a magic sign-in link. */
 export async function sendMagicLink(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = hostLoginSchema.safeParse({ email: formData.get("email") });
+  const values = formValues(formData);
   if (!parsed.success) {
-    return { status: "error", message: "Enter a valid email address." };
+    return { status: "error", message: "Enter a valid email address.", values };
   }
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithOtp({
@@ -29,7 +30,7 @@ export async function sendMagicLink(_prev: FormState, formData: FormData): Promi
   });
   if (error) {
     console.error("signInWithOtp failed", error.message);
-    return { status: "error", message: "Could not send the link. Try again in a minute." };
+    return { status: "error", message: "Could not send the link. Try again in a minute.", values };
   }
   return { status: "sent", email: parsed.data.email };
 }
@@ -41,12 +42,14 @@ export async function createSession(_prev: FormState, formData: FormData): Promi
   const { user } = await getHost();
   if (!user) redirect("/host/login");
 
-  const parsed = createSessionSchema.safeParse(Object.fromEntries(formData));
+  const values = formValues(formData);
+  const parsed = createSessionSchema.safeParse(values);
   if (!parsed.success) {
     return {
       status: "error",
       message: "Check the highlighted fields.",
       fieldErrors: z.flattenError(parsed.error).fieldErrors,
+      values,
     };
   }
   const { title, mu0, p0, alpha, conf } = parsed.data;
@@ -66,11 +69,11 @@ export async function createSession(_prev: FormState, formData: FormData): Promi
     if (!error) redirect(`/host?new=${code}`);
     if (error.code !== "23505") {
       console.error("createSession failed", error.message);
-      return { status: "error", message: "Could not open the table. Please try again." };
+      return { status: "error", message: "Could not open the table. Please try again.", values };
     }
     // code collision → try another code
   }
-  return { status: "error", message: "Could not find a free table code. Please try again." };
+  return { status: "error", message: "Could not find a free table code. Please try again.", values };
 }
 
 export async function signOut(): Promise<void> {
