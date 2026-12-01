@@ -20,10 +20,8 @@ export function formatP(p: number): string {
   return p < 0.0001 ? "< 0.0001" : p.toFixed(4);
 }
 
-/** A test statistic to 2 decimals (∞ for degenerate cases). */
+/** A test statistic to 2 decimals. */
 export function formatStat(x: number): string {
-  if (x === Infinity) return "∞";
-  if (x === -Infinity) return `${MINUS}∞`;
   return signed(x, 2);
 }
 

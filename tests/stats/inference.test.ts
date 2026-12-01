@@ -1,5 +1,5 @@
 import { describe as group, expect, it } from "vitest";
-import { describe, tMeanInference, zPropInference } from "@/lib/stats";
+import { describe, tMeanInference, zPropInference, type Alt } from "@/lib/stats";
 import fixture from "../fixtures/stats-crosscheck.json";
 
 const DP4 = 4; // toBeCloseTo(x, 4) => |diff| < 0.5e-4
@@ -33,7 +33,7 @@ group("describe", () => {
   });
 });
 
-group("tMeanInference — textbook examples", () => {
+group("tMeanInference — worked examples", () => {
   it("Student's sleep data (R t.test, paired differences), two-sided", () => {
     // R: t = 4.0621, df = 9, p-value = 0.002833, 95% CI 0.7001142 2.4598858
     const r = tMeanInference([1.2, 2.4, 1.3, 1.3, 0.0, 1.0, 1.8, 0.8, 4.6, 1.4], {
@@ -55,6 +55,7 @@ group("tMeanInference — textbook examples", () => {
     expect(r.reject).toBe(true);
   });
 
+  // Expected values below: scipy.stats.ttest_1samp / t.ppf (scipy 1.17).
   it("one-sided greater: H0 mu = 5", () => {
     const r = tMeanInference([5.3, 4.9, 5.8, 6.1, 5.5, 5.0, 5.9, 6.2, 5.4, 5.7], {
       mu0: 5,
@@ -89,7 +90,7 @@ group("tMeanInference — textbook examples", () => {
 
   it("matches the scipy cross-check fixture", () => {
     const { xs, mu0, conf, alt, expected: e } = fixture.mean;
-    const r = tMeanInference(xs, { mu0, alpha: 0.05, conf, alt: alt as "greater" });
+    const r = tMeanInference(xs, { mu0, alpha: 0.05, conf, alt: alt as Alt });
     expect(r.mean).toBeCloseTo(e.mean, DP4);
     expect(r.sd).toBeCloseTo(e.sd, DP4);
     expect(r.se).toBeCloseTo(e.se, DP4);
@@ -122,26 +123,23 @@ group("tMeanInference — edge cases", () => {
     expect(r.checks.find((c) => c.id === "min-n")?.ok).toBe(false);
   });
 
-  it("sd = 0 above mu0: degenerate CI, p = 0, reject", () => {
-    const r = tMeanInference([3, 3, 3, 3], opts);
-    expect(r.ci).toEqual([3, 3]);
-    expect(r.tStat).toBe(Infinity);
-    expect(r.pValue).toBe(0);
-    expect(r.reject).toBe(true);
-    expect(r.checks.find((c) => c.id === "variance")?.ok).toBe(false);
+  it("sd = 0: degenerate CI and no test (t undefined)", () => {
+    for (const xs of [[3, 3, 3, 3], [0, 0, 0], [-2, -2]]) {
+      const r = tMeanInference(xs, opts);
+      expect(r.sd).toBe(0);
+      expect(r.ci).toEqual([xs[0], xs[0]]);
+      expect(r.tStat).toBeNull();
+      expect(r.pValue).toBeNull();
+      expect(r.reject).toBeNull();
+      expect(r.checks.find((c) => c.id === "variance")?.ok).toBe(false);
+    }
   });
 
-  it("sd = 0 exactly at mu0: no test statistic", () => {
-    const r = tMeanInference([0, 0, 0], opts);
+  it("constant data that is not exact in floating point still has sd = 0", () => {
+    const r = tMeanInference([0.1, 0.1, 0.1], { ...opts, mu0: 0.1, alt: "two-sided" });
+    expect(r.mean).toBe(0.1);
+    expect(r.sd).toBe(0);
     expect(r.tStat).toBeNull();
-    expect(r.pValue).toBeNull();
-    expect(r.reject).toBeNull();
-  });
-
-  it("sd = 0 below mu0, alt greater: p = 1", () => {
-    const r = tMeanInference([-2, -2], opts);
-    expect(r.pValue).toBe(1);
-    expect(r.reject).toBe(false);
   });
 
   it("two-sided p-value is twice the one-sided tail", () => {
@@ -159,7 +157,7 @@ group("tMeanInference — edge cases", () => {
   });
 });
 
-group("zPropInference — textbook examples", () => {
+group("zPropInference — worked examples (expected values from scipy.stats 1.17; z test checked by hand)", () => {
   it("62 of 100, H0 p = 0.5 vs greater", () => {
     const r = zPropInference(62, 100, { p0: 0.5, alpha: 0.05, conf: 0.95, alt: "greater" });
     expect(r.pHat).toBe(0.62);
@@ -192,8 +190,8 @@ group("zPropInference — textbook examples", () => {
   });
 
   it("matches the scipy cross-check fixture", () => {
-    const { successes, n, p0, conf, expected: e } = fixture.proportion;
-    const r = zPropInference(successes, n, { p0, alpha: 0.05, conf, alt: "greater" });
+    const { successes, n, p0, conf, alt, expected: e } = fixture.proportion;
+    const r = zPropInference(successes, n, { p0, alpha: 0.05, conf, alt: alt as Alt });
     expect(r.pHat).toBeCloseTo(e.pHat, DP4);
     expect(r.se).toBeCloseTo(e.se, DP4);
     expect(r.ci![0]).toBeCloseTo(e.ci[0], DP4);

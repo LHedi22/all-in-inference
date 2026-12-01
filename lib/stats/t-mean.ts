@@ -34,10 +34,8 @@ export function tMeanInference(xs: readonly number[], options: TMeanOptions): TM
   const df = n - 1;
   const tCrit = tCritical(options.conf, df);
   const ci: [number, number] = [mean - tCrit * se, mean + tCrit * se];
-  const diff = mean - options.mu0;
-  let tStat: number | null;
-  if (se > 0) tStat = diff / se;
-  else tStat = diff === 0 ? null : diff > 0 ? Infinity : -Infinity;
+  // With zero spread the t statistic is undefined: no test.
+  const tStat = se > 0 ? (mean - options.mu0) / se : null;
   const pValue = tStat === null ? null : pValueFrom(tStat, (t) => tCdf(t, df), options.alt);
   const reject = pValue === null ? null : pValue <= options.alpha;
   return { kind: "t-mean", options, n, mean, sd, se, df, tCrit, ci, tStat, pValue, reject, checks };

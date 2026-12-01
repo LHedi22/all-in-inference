@@ -20,6 +20,12 @@ describe("meanChecks", () => {
     expect(c?.detail).toMatch(/1 value/);
   });
 
+  it("says the outlier rule is not informative for n ≤ 10", () => {
+    const c = byId(meanChecks([0, 0, 0, 0, 0, 0, 0, 0, 0, 100]), "outliers");
+    expect(c?.ok).toBe(true);
+    expect(c?.detail).toMatch(/not informative/);
+  });
+
   it("no outliers in well-behaved data", () => {
     expect(byId(meanChecks([1, 2, 3, 4, 5, 6]), "outliers")?.ok).toBe(true);
   });
@@ -36,6 +42,10 @@ describe("propChecks", () => {
     const cs = propChecks(9, 15, 0.5); // failures 6, n·p0 = 7.5
     expect(byId(cs, "ci-success-failure")?.ok).toBe(false);
     expect(byId(cs, "test-success-failure")?.ok).toBe(false);
+  });
+
+  it("boundary: n·(1−p₀) = 10 passes despite floating-point rounding", () => {
+    expect(byId(propChecks(50, 100, 0.9), "test-success-failure")?.ok).toBe(true);
   });
 
   it("boundary: exactly 10 passes", () => {

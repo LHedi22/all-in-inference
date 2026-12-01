@@ -12,14 +12,10 @@ export function zCritical(conf: number): number {
 }
 
 export function tCdf(t: number, df: number): number {
-  if (t === Infinity) return 1;
-  if (t === -Infinity) return 0;
   return jStat.studentt.cdf(t, df);
 }
 
 export function zCdf(z: number): number {
-  if (z === Infinity) return 1;
-  if (z === -Infinity) return 0;
   return jStat.normal.cdf(z, 0, 1);
 }
 

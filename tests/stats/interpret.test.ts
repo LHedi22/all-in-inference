@@ -102,6 +102,55 @@ describe("interpret — proportion", () => {
   });
 });
 
+describe("interpret — p-value sentence and degenerate intervals", () => {
+  it("describes the t statistic event in the direction of H₁, even when the data point the other way", () => {
+    const r = tMeanInference([-3, -1, -2, -4, 0], { mu0: 0, alpha: 0.05, conf: 0.95, alt: "greater" });
+    const text = interpret(r, MEAN_CTX).join(" ");
+    expect(text).toMatch(/a t statistic of −2\.83 or larger would occur in about \d+\.\d% of random samples of size 5/);
+    expect(text).toMatch(/fail to reject H₀/);
+  });
+
+  it("proportion opposite direction: 45/100 vs H₁: p > 0.5", () => {
+    const r = zPropInference(45, 100, { p0: 0.5, alpha: 0.05, conf: 0.95, alt: "greater" });
+    const text = interpret(r, PROP_CTX).join(" ");
+    expect(text).toMatch(/a sample proportion of 45\.0% or higher would occur in about 84\.1% of random samples of size 100/);
+    expect(text).toMatch(/H₀: p = 50\.0% vs H₁: p > 50\.0%/);
+  });
+
+  it("two-sided proportion event is phrased as distance from p₀", () => {
+    const r = zPropInference(40, 100, { p0: 0.5, alpha: 0.05, conf: 0.95, alt: "two-sided" });
+    expect(interpret(r, PROP_CTX).join(" ")).toMatch(/at least 10\.0 pp away from 50\.0%/);
+  });
+
+  it("tiny p-values read 'p-value < 0.0001' and 'fewer than 0.01% of'", () => {
+    const r = zPropInference(95, 100, { p0: 0.5, alpha: 0.05, conf: 0.95, alt: "greater" });
+    const text = interpret(r, PROP_CTX).join(" ");
+    expect(text).toMatch(/p-value < 0\.0001/);
+    expect(text).toMatch(/fewer than 0\.01% of random samples/);
+    expect(text).not.toMatch(/about </);
+  });
+
+  it("no confidence claim for zero-width intervals", () => {
+    const p = interpret(zPropInference(0, 20, { p0: 0.5, alpha: 0.05, conf: 0.95, alt: "greater" }), PROP_CTX);
+    expect(p.join(" ")).not.toMatch(/confident/);
+    expect(p.join(" ")).toMatch(/zero width/);
+    const m = interpret(tMeanInference([3, 3, 3], { mu0: 0, alpha: 0.05, conf: 0.95, alt: "greater" }), MEAN_CTX);
+    expect(m.join(" ")).not.toMatch(/confident/);
+    expect(m.join(" ")).toMatch(/t statistic is undefined/);
+  });
+
+  it("omits the one-sided note when conf already equals 1 − 2α", () => {
+    const r = tMeanInference([5, 7, 3, 9], { mu0: 0, alpha: 0.05, conf: 0.9, alt: "greater" });
+    expect(interpret(r, MEAN_CTX).join(" ")).not.toMatch(/Note:/);
+  });
+
+  it("throws when context and result kinds differ", () => {
+    const r = tMeanInference([1, 2], { mu0: 0, alpha: 0.05, conf: 0.95, alt: "greater" });
+    // @ts-expect-error deliberately mismatched
+    expect(() => interpret(r, PROP_CTX)).toThrow();
+  });
+});
+
 describe("interpret — banned wording never appears", () => {
   const alts: Alt[] = ["greater", "less", "two-sided"];
   const datasets = [

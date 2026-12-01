@@ -23,7 +23,7 @@ export function meanChecks(xs: readonly number[]): Check[] {
       ok: n >= MIN_N_MEAN,
       detail:
         n >= MIN_N_MEAN
-          ? `n = ${n} ≥ ${MIN_N_MEAN}, so the t procedure is robust to non-normal data (Central Limit Theorem).`
+          ? `n = ${n} ≥ ${MIN_N_MEAN}, so the t procedure is approximately valid even if the data are not normal (Central Limit Theorem).`
           : `n = ${n} < ${MIN_N_MEAN}: the t procedure relies on roughly normal data, so check the histogram for strong skew or outliers.`,
     },
   ];
@@ -35,6 +35,14 @@ export function meanChecks(xs: readonly number[]): Check[] {
         ok: false,
         detail:
           "Every value is identical (s = 0), so the interval has zero width and the t statistic is degenerate.",
+      });
+    } else if (n <= 10) {
+      // max |x − x̄|/s is (n−1)/√n, below 3 for n ≤ 10: the rule cannot fire.
+      checks.push({
+        id: "outliers",
+        label: "No 3-SD outliers",
+        ok: true,
+        detail: `With n = ${n} no value can lie more than ${OUTLIER_SD} SD from the mean, so this check is not informative yet; inspect the histogram instead.`,
       });
     } else {
       const outliers = xs.filter((x) => Math.abs(x - mean) > OUTLIER_SD * sd).length;
@@ -57,7 +65,9 @@ export function propChecks(successes: number, n: number, p0: number): Check[] {
   const ciOk = successes >= MIN_EXPECTED_COUNT && failures >= MIN_EXPECTED_COUNT;
   const e1 = n * p0;
   const e0 = n * (1 - p0);
-  const testOk = e1 >= MIN_EXPECTED_COUNT && e0 >= MIN_EXPECTED_COUNT;
+  // Tolerance: n·(1 − p₀) can land at 9.999999999999998 for an exact 10.
+  const EPS = 1e-9;
+  const testOk = e1 >= MIN_EXPECTED_COUNT - EPS && e0 >= MIN_EXPECTED_COUNT - EPS;
   return [
     {
       id: "ci-success-failure",

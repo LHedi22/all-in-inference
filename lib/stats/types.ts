@@ -36,7 +36,7 @@ export interface TMeanResult {
   df: number | null;
   tCrit: number | null;
   ci: [number, number] | null;
-  /** ±Infinity when sd = 0 and mean ≠ μ₀; null when undefined. */
+  /** null when undefined (n < 2 or zero spread). */
   tStat: number | null;
   pValue: number | null;
   reject: boolean | null;
