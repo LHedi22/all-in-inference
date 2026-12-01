@@ -79,13 +79,13 @@ M1, M2 and M3 can run in parallel (one partner on engines, one on design).
 **Done when:** a script can submit a response and it appears in Supabase with correct derived values; anon cannot insert directly.
 
 ## M5 — Player flow (`/play/[code]`)
-- [ ] Device ID in localStorage; "already played" screen
-- [ ] Seat screen: played-before question + tutorial hand (not stored)
-- [ ] Hands 1–5 on the felt table with deal animations, ChipSlider, CALL/FOLD, DealerButton progress
-- [ ] Time per hand recorded
-- [ ] Submit → result card (true vs guessed per hand, average error, profile) with reveal animation
-- [ ] Share result card as an image
-- [ ] Closed-session and invalid-code screens
+- [x] Device ID in localStorage; "already played" screen
+- [x] Seat screen: played-before question + tutorial hand (not stored)
+- [x] Hands 1–5 on the felt table with deal animations, ChipSlider, CALL/FOLD, DealerButton progress
+- [x] Time per hand recorded
+- [x] Submit → result card (true vs guessed per hand, average error, profile) with reveal animation
+- [x] Share result card as an image
+- [x] Closed-session and invalid-code screens
 - [ ] Mobile testing on a real phone (iOS + Android)
 
 **Done when:** a full game on a phone takes ~1 minute, feels like sitting at a casino table, and writes one correct row.

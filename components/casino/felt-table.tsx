@@ -12,13 +12,15 @@ interface FeltTableProps {
   hero?: ReactNode;
   className?: string;
   children?: ReactNode;
+  /** Shorter felt for the player's phone screen, so the controls stay above the fold. */
+  compact?: boolean;
 }
 
 /**
  * Oval felt with a thick mahogany rail and a thin gold inlay.
  * Portrait-friendly on phones (tall oval), wide oval from `sm` up.
  */
-export function FeltTable({ opponent, board, pot, hero, className, children }: FeltTableProps) {
+export function FeltTable({ opponent, board, pot, hero, className, children, compact }: FeltTableProps) {
   return (
     <div
       className={cn(
@@ -28,7 +30,14 @@ export function FeltTable({ opponent, board, pot, hero, className, children }: F
       )}
     >
       <div className="rounded-[46%/38%] p-[3px] ring-1 ring-gold/80 sm:rounded-[50%]">
-        <div className="felt relative flex min-h-[26rem] flex-col items-center justify-between gap-4 rounded-[46%/38%] px-4 py-8 shadow-[inset_0_0_60px_rgb(0_0_0/0.55)] sm:min-h-[22rem] sm:rounded-[50%] sm:px-16 sm:py-10">
+        <div
+          className={cn(
+            "felt relative flex flex-col items-center justify-between rounded-[46%/38%] shadow-[inset_0_0_60px_rgb(0_0_0/0.55)] sm:rounded-[50%]",
+            compact
+              ? "min-h-0 gap-2.5 px-4 py-5 sm:px-12 sm:py-7"
+              : "min-h-[26rem] gap-4 px-4 py-8 sm:min-h-[22rem] sm:px-16 sm:py-10",
+          )}
+        >
           <div className="flex min-h-12 flex-col items-center gap-2">{opponent}</div>
           <div className="flex flex-col items-center gap-3">
             <div className="flex gap-1.5 sm:gap-2">{board}</div>
