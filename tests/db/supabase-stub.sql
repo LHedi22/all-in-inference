@@ -14,7 +14,7 @@ grant execute on function auth.uid() to anon, authenticated, service_role;
 
 create publication supabase_realtime;
 
--- Supabase default privileges: API roles can use the public schema, service_role has full access.
+-- New Supabase projects (2026+) do NOT auto-grant table privileges to the API roles: the
+-- migrations must grant everything explicitly. Mirror that here so a missing grant fails the tests.
 grant usage on schema public to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;

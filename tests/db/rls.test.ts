@@ -91,6 +91,22 @@ describe("submit_response (service role)", () => {
     expect(n.rows[0].n).toBe(0);
   });
 
+  it("has explicit table access (what the Server Actions, board loader and CSV export use)", async () => {
+    await as("service_role", null, async () => {
+      const s = await db.query<{ code: string }>(`select code from public.sessions where id = $1`, [sessionA]);
+      expect(s.rows[0].code).toBe("AAAA");
+      const r = await db.query(`select device_id from public.responses where session_id = $1`, [sessionA]);
+      expect(r.rows.length).toBeGreaterThan(0);
+      await db.query(`select count(*) from public.answers`);
+      const ins = await db.query<{ id: string }>(
+        `insert into public.sessions (code, title, host_id) values ('SRVR', 'S', $1) returning id`,
+        [HOST_A],
+      );
+      await db.query(`update public.sessions set status = 'closed' where id = $1`, [ins.rows[0].id]);
+      await db.query(`delete from public.sessions where id = $1`, [ins.rows[0].id]);
+    });
+  });
+
   it("rejects submissions to a closed session", async () => {
     await db.query(`update public.sessions set status = 'closed' where id = $1`, [sessionB]);
     await expect(as("service_role", null, () => submit(sessionB, "device-0010"))).rejects.toThrow(
