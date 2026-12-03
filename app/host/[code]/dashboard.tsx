@@ -327,6 +327,20 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
         </div>
       ) : null}
 
+      {board.total === 0 ? (
+        <p
+          role="status"
+          className={cn(
+            "mx-auto rounded-xl border border-gold/50 bg-black/60 px-6 py-4 text-center text-ivory",
+            projector ? "text-3xl" : "text-lg",
+          )}
+        >
+          {status === "open"
+            ? "Waiting for the first player. Scan the QR code: the tables fill in as answers arrive."
+            : "This table closed with no answers."}
+        </p>
+      ) : null}
+
       {/* The two tables */}
       <div className="grid gap-6 xl:grid-cols-2">
         <MeanPanel board={board} size={size} mu0={params.mu0} conf={params.conf} />
