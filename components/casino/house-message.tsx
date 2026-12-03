@@ -6,9 +6,9 @@ import { NeonMarquee } from "./neon-marquee";
 export function HouseMessage({ sign, title, children }: { sign: string; title: string; children: ReactNode }) {
   return (
     <main className="flex w-full flex-1 flex-col items-center justify-center gap-8 px-4 py-10">
-      <NeonMarquee as="p" text={sign} size="md" />
+      {/* the sign is the page's h1 (read as one phrase); the panel title is its h2 */}
+      <NeonMarquee as="h1" text={sign} size="md" />
       <DecoPanel title={title} className="w-full max-w-md">
-        <h1 className="sr-only">{title}</h1>
         <div className="flex flex-col items-center gap-5 text-center text-ivory">{children}</div>
       </DecoPanel>
     </main>

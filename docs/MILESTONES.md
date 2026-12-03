@@ -115,7 +115,7 @@ M1, M2 and M3 can run in parallel (one partner on engines, one on design).
 ## M8 — Hardening + demo safety
 - [x] Offline fixture session (seeded JSON) selectable on the dashboard
 - [x] Error boundaries and empty states in casino style
-- [ ] Playwright e2e: create session → play → appears on dashboard
+- [x] Playwright e2e: create session → play → appears on dashboard
 - [ ] Accessibility pass: keyboard, focus states, contrast, reduced motion
 - [ ] Performance: Lighthouse mobile ≥ 85 on `/play`
 - [ ] Sound effects added (muted by default)
