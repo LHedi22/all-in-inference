@@ -104,10 +104,10 @@ M1, M2 and M3 can run in parallel (one partner on engines, one on design).
 
 ## M7 — Simulation lab (`/host/[code]/lab`)
 - [x] `lib/sim`: bootstrap sampling, CI coverage run, Type I error run, Monte Carlo equity run (seeded RNG for reproducible demos)
-- [ ] Web Worker via Comlink; progress streaming
-- [ ] Coverage tab: 100 intervals ladder, misses in neon red, coverage counter; sliders for n and confidence
-- [ ] False Alarms tab: simulate calibrated players, rejection rate vs α
-- [ ] House Odds tab: Monte Carlo estimate + CI converging to the exact equity of a chosen spot
+- [x] Web Worker via Comlink; progress streaming
+- [x] Coverage tab: 100 intervals ladder, misses in neon red, coverage counter; sliders for n and confidence
+- [x] False Alarms tab: simulate calibrated players, rejection rate vs α
+- [x] House Odds tab: Monte Carlo estimate + CI converging to the exact equity of a chosen spot
 - [x] Tests for `lib/sim` (coverage ≈ nominal within tolerance over many runs)
 
 **Done when:** each tab runs smoothly on a laptop with no UI freeze and results match theory.

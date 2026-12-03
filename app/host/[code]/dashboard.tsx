@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { closeSession } from "@/app/actions/host";
@@ -175,6 +176,9 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
       <a href={`/host/${session.code}/export`} className={buttonVariants({ variant: "outline" })} download>
         Export CSV
       </a>
+      <Link href={`/host/${session.code}/lab`} className={buttonVariants({ variant: "outline" })}>
+        The Back Room
+      </Link>
       {status === "open" ? (
         <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
           <DialogTrigger render={<Button variant="destructive" />}>Close table</DialogTrigger>
