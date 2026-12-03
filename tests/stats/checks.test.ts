@@ -32,6 +32,13 @@ describe("meanChecks", () => {
 });
 
 describe("propChecks", () => {
+  it("uses singular nouns for a count of one", () => {
+    const one = byId(propChecks(1, 7, 0.5), "ci-success-failure")?.detail;
+    expect(one).toMatch(/^1 success and 6 failures:/);
+    const oneFail = byId(propChecks(6, 7, 0.5), "ci-success-failure")?.detail;
+    expect(oneFail).toMatch(/^6 successes and 1 failure:/);
+  });
+
   it("checks n·p̂ and n(1−p̂) for the CI and n·p₀, n(1−p₀) for the test", () => {
     const cs = propChecks(12, 40, 0.5); // successes 12, failures 28; n·p0 = 20
     expect(byId(cs, "ci-success-failure")?.ok).toBe(true);

@@ -60,6 +60,9 @@ export function meanChecks(xs: readonly number[]): Check[] {
   return checks;
 }
 
+/** "1 success", "6 failures". */
+const count = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
+
 export function propChecks(successes: number, n: number, p0: number): Check[] {
   const failures = n - successes;
   const ciOk = successes >= MIN_EXPECTED_COUNT && failures >= MIN_EXPECTED_COUNT;
@@ -74,8 +77,8 @@ export function propChecks(successes: number, n: number, p0: number): Check[] {
       label: `n·p̂, n(1−p̂) ≥ ${MIN_EXPECTED_COUNT}`,
       ok: ciOk,
       detail: ciOk
-        ? `${successes} successes and ${failures} failures, both at least ${MIN_EXPECTED_COUNT}: the normal approximation for the interval is reasonable.`
-        : `${successes} successes and ${failures} failures: at least ${MIN_EXPECTED_COUNT} of each are needed for the Wald interval to be reliable.`,
+        ? `${count(successes, "success", "successes")} and ${count(failures, "failure", "failures")}, both at least ${MIN_EXPECTED_COUNT}: the normal approximation for the interval is reasonable.`
+        : `${count(successes, "success", "successes")} and ${count(failures, "failure", "failures")}: at least ${MIN_EXPECTED_COUNT} of each are needed for the Wald interval to be reliable.`,
     },
     {
       id: "test-success-failure",
