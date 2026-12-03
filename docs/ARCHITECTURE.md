@@ -140,6 +140,12 @@ Pure functions, seeded with `mulberry32` (`lib/random.ts`) so every demo run is 
 - CALL/FOLD are ignored until the cards have landed and the slider was set on that hand: no default
   50% is ever recorded, and a double-tap cannot answer the next hand blind.
 
+## Performance
+
+- Lighthouse mobile (simulated slow 4G, production build, `pnpm lighthouse` against a running `ALLOW_DEMO_TABLE=1 pnpm start`), 2026-12-03:
+  `/play/DEMO` performance 96, accessibility 100, best practices 100 (FCP/LCP 0.9 s, TBT 220 ms, CLS 0); lobby 100/100/100.
+  Target ≥ 85 on `/play`.
+
 ## Known limitations (for the slides)
 
 - Pot odds are shown on every hand (IDEA.md). They sit next to the slider and can anchor estimates

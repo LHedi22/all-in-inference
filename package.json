@@ -13,6 +13,7 @@
     "test:e2e": "playwright test",
     "equity": "tsx scripts/compute-equity.ts",
     "fixture": "tsx scripts/make-offline-fixture.ts",
+    "lighthouse": "lighthouse http://localhost:3000/play/DEMO --form-factor=mobile --only-categories=performance,accessibility,best-practices --view",
     "format": "prettier --write .",
     "db:smoke": "tsx --env-file=.env.local scripts/db-smoke.ts",
     "db:push": "supabase db push"
@@ -51,6 +52,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "lighthouse": "^13.7.0",
     "prettier": "^3.10.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
