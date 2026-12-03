@@ -9,6 +9,7 @@
   --felt: #0b5d3b;
   --felt-deep: #06402a;
   --night: #0a0a0f;
+  --night-deep: #060609;
   --velvet: #5b0f1a;
   --mahogany: #3b1f14;
   --gold: #d4af37;
@@ -160,10 +161,45 @@
 }
 
 @utility bg-back-room {
-  background-color: #060609;
+  /* §5 The Back Room: one overhead lamp throwing a cone onto the table, low smoke, dark walls */
+  background-color: var(--night-deep);
   background-image:
-    radial-gradient(ellipse 40% 35% at 50% 0%, rgb(241 217 138 / 0.1), transparent 70%),
+    radial-gradient(ellipse 28% 70% at 50% -12%, rgb(241 217 138 / 0.16), rgb(241 217 138 / 0.05) 55%, transparent 75%),
+    radial-gradient(ellipse 45% 18% at 22% 38%, rgb(245 240 225 / 0.035), transparent 70%),
+    radial-gradient(ellipse 50% 16% at 78% 58%, rgb(245 240 225 / 0.03), transparent 70%),
+    radial-gradient(ellipse 60% 20% at 40% 82%, rgb(245 240 225 / 0.025), transparent 70%),
     radial-gradient(ellipse 100% 70% at 50% 110%, rgb(59 31 20 / 0.35), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* Lab sliders: a gold chip riding a brass track (§4 ChipSlider look, native range underneath) */
+@utility brass-range {
+  appearance: none;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--gold) 0 var(--fill, 50%), rgb(212 175 55 / 0.2) var(--fill, 50%));
+  cursor: pointer;
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    background: radial-gradient(circle, var(--gold-soft) 0 35%, var(--chip-red) 36% 100%);
+    border: 3px dashed var(--ivory);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.6);
+  }
+  &::-moz-range-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    background: radial-gradient(circle, var(--gold-soft) 0 35%, var(--chip-red) 36% 100%);
+    border: 3px dashed var(--ivory);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.6);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gold-soft);
+    outline-offset: 6px;
+  }
 }
 
 @utility felt {

@@ -23,6 +23,7 @@ Define as CSS variables in `app/globals.css` and map them in Tailwind.
 | `--smoke` | `#A39E93` | Secondary text |
 | `--neon-red` | `#FF3B5C` | Neon sign, "reject H₀" stamp, alerts |
 | `--neon-red-text` | `#FF7088` | Readable red for error text on dark (7.3:1); `--neon-red` is for glow and borders, not body text |
+| `--night-deep` | `#060609` | The Back Room walls (simulation lab), darker than `--night` |
 | `--chip-red-text` | `#FF8DA0` | Readable chip-red for chart labels on dark (9.0:1) |
 | `--chip-blue-text` | `#8FB3FF` | Readable chip-blue for chart labels on dark (9.5:1) |
 | `--neon-teal` | `#2EE6D6` | Live indicators, "fail to reject" |
@@ -84,7 +85,7 @@ Full-screen for a projector. Top: neon session title + big QR code in a gold fra
 Each panel: assumption "bulbs" (lit green = OK, red = violated) and the plain-language interpretation in ivory.
 
 ### Simulation lab (`/host/[code]/lab`) — "The Back Room"
-Darker, smoky, single overhead lamp. Three tabs styled as card-room doors: **Coverage**, **False Alarms** (Type I error), **The House Odds** (Monte Carlo equity converging to the exact value). Intervals drawn as horizontal gold bars, misses in neon red; counters in `Scoreboard` tiles.
+Darker, smoky, single overhead lamp. Three tabs styled as card-room doors: **Coverage**, **False Alarms** (Type I error), **The House Odds** (Monte Carlo equity converging to the exact value). Intervals drawn as horizontal gold bars, misses in neon red; counters in `Scoreboard` tiles. Projector mode (full screen) scales every label to ≥ 24 px, like the board. Exception to the 1-decimal rule: The House Odds shows equity and its margin with 2 decimals, because after a million deals the margin is about 0.1 pp.
 
 ## 6. Motion (Framer Motion)
 
