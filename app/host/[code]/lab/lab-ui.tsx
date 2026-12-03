@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useId, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /** Projector mode for the whole lab: bigger text everywhere (§8: ≥ 24 px from the back of a room). */
@@ -150,14 +150,27 @@ export function LiveResult({ text }: { text: string }) {
 
 /**
  * Charts keep a readable minimum width on phones and scroll inside their own box instead of
- * shrinking; from `sm` up they simply fit. The box is focusable so the scroll works by keyboard.
+ * shrinking; from `sm` up they simply fit. Only while it actually scrolls is the box a named,
+ * focusable region, so keyboard users can scroll it and desktop has no empty tab stop.
  */
-export function ChartScroll({ children }: { children: ReactNode }) {
+export function ChartScroll({ label, children }: { label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => setScrolls(el.scrollWidth > el.clientWidth + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
     <div
-      role="region"
-      aria-label="Chart (scrolls sideways on small screens)"
-      tabIndex={0}
+      ref={ref}
+      role={scrolls ? "region" : undefined}
+      aria-label={scrolls ? `${label} (scrolls sideways)` : undefined}
+      tabIndex={scrolls ? 0 : undefined}
       className="w-full overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft"
     >
       <div className="min-w-[560px] sm:min-w-0">{children}</div>

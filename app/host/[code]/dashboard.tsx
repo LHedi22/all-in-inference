@@ -85,6 +85,24 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
   useEffect(() => {
     if (demo) return;
     const supabase = createSupabaseBrowserClient();
+    // Realtime doesn't replay what was missed while offline: after every reconnect, reload the rows.
+    let subscribedBefore = false;
+    const resync = async () => {
+      const { data, error } = await supabase
+        .from("responses")
+        .select("id, mean_error, key_decision_correct, flagged, played_before, device_type, created_at")
+        .eq("session_id", session.id);
+      if (error || !data) return false;
+      setRows((rs) => data.reduce((acc, r) => upsertRow(acc, toRow(r)), rs));
+      return true;
+    };
+    const onOnline = () => {
+      void resync().then((ok) => ok && setLive((l) => (l === "closed" ? l : "live")));
+    };
+    const onOffline = () => setLive((l) => (l === "closed" ? l : "offline"));
+    // the browser knows at once; Realtime only notices after a heartbeat timeout
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
     const channel = supabase
       .channel(`board-${session.id}`)
       .on(
@@ -100,10 +118,16 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
         },
       )
       .subscribe((s) => {
-        if (s === "SUBSCRIBED") setLive((l) => (l === "closed" ? l : "live"));
+        if (s === "SUBSCRIBED") {
+          setLive((l) => (l === "closed" ? l : "live"));
+          if (subscribedBefore) void resync();
+          subscribedBefore = true;
+        }
         else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT" || s === "CLOSED") setLive((l) => (l === "closed" ? l : "offline"));
       });
     return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
       void supabase.removeChannel(channel);
     };
   }, [demo, session.id]);
@@ -117,14 +141,6 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
     }, 2500);
     return () => clearInterval(t);
   }, [demo, status]);
-
-  // Losing the network is reported at once (Realtime only notices after a timeout).
-  useEffect(() => {
-    if (demo) return;
-    const onOffline = () => setLive((l) => (l === "closed" ? l : "offline"));
-    window.addEventListener("offline", onOffline);
-    return () => window.removeEventListener("offline", onOffline);
-  }, [demo]);
 
   // Projector mode follows the browser's full-screen state (Esc exits both).
   useEffect(() => {
@@ -259,7 +275,7 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
             role="status"
             className={cn(
               "flex items-center gap-2 font-display tracking-[0.12em] uppercase",
-              projector ? "text-xl" : "text-sm",
+              projector ? "text-2xl" : "text-sm",
               lit ? "text-neon-teal" : rehearsal || live === "closed" ? "text-gold-soft" : "text-smoke",
             )}
           >
@@ -307,7 +323,7 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
             </div>
           </div>
           <div className="flex flex-col items-center gap-2">
-            <ScoreTile label="players" value={String(board.total)} size={projector ? "projector" : "md"} />
+            <ScoreTile label={rehearsal ? "rehearsal players" : "players"} value={String(board.total)} size={projector ? "projector" : "md"} />
             <p className={cn("text-smoke", projector ? "text-2xl" : "text-sm")}>{countNote}</p>
           </div>
         </div>
@@ -320,11 +336,25 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
           role="alert"
           className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-4 rounded-xl border-2 border-neon-red/70 bg-black/70 px-5 py-3 text-center text-ivory"
         >
-          <span>Lost the live connection. Answers already in are safe; new ones appear when it reconnects.</span>
-          <Button variant="outline" onClick={() => setSource("rehearsal")}>
+          <span className={projector ? "text-2xl" : "text-base"}>
+            Lost the live connection. Answers already in are safe; the board catches up when the Wi-Fi is back.
+          </span>
+          <Button variant="outline" size={projector ? "lg" : "default"} onClick={() => setSource("rehearsal")}>
             Use offline rehearsal data
           </Button>
         </div>
+      ) : null}
+
+      {rehearsal ? (
+        <p
+          role="note"
+          className={cn(
+            "font-display mx-auto w-full max-w-5xl rounded-xl border-2 border-gold bg-velvet/80 px-6 py-3 text-center tracking-[0.12em] text-ivory uppercase shadow-[0_0_24px_rgb(212_175_55/0.25)]",
+            projector ? "text-3xl" : "text-lg",
+          )}
+        >
+          Rehearsal data — a practice class, not this room&apos;s answers
+        </p>
       ) : null}
 
       {board.total === 0 ? (

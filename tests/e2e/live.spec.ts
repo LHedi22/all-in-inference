@@ -46,11 +46,26 @@ test.describe("live table (Supabase)", () => {
     expect(Date.now() - submittedAt).toBeLessThan(5_000);
     await expect(host.getByText(/Waiting for the first player/)).toHaveCount(0);
 
-    // Wi-Fi drops: the board says so and offers the offline rehearsal class
+    // Wi-Fi drops on the host: the board says so at once
     await host.context().setOffline(true);
-    await host.getByRole("button", { name: "Use offline rehearsal data" }).click();
-    await expect(host.getByText("Offline rehearsal data — not this table")).toBeVisible();
-    await expect(host.getByRole("link", { name: "Export CSV" })).toHaveCount(0);
+    await expect(host.getByRole("alert").filter({ hasText: "Lost the live connection" })).toBeVisible();
+
+    // an answer arrives while the host is offline (Realtime won't replay it)…
+    const player2 = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    await player2.setExtraHTTPHeaders({ "x-forwarded-for": "203.0.113.77" });
+    await playGame(player2, code, { estimates: [20, 80, 50, 50, 50] });
+
+    // …and the board catches up when the Wi-Fi is back
     await host.context().setOffline(false);
+    await expect(tile.locator(".sr-only")).toHaveText(/players: 2/, { timeout: 20_000 });
+    await expect(host.getByRole("alert").filter({ hasText: "Lost the live connection" })).toHaveCount(0);
+
+    // the offline rehearsal class can be switched in, clearly labelled, and back out
+    await host.getByRole("button", { name: "Offline rehearsal" }).click();
+    await expect(host.getByText("Offline rehearsal data — not this table")).toBeVisible();
+    await expect(host.getByRole("note")).toContainText("not this room");
+    await expect(host.getByRole("link", { name: "Export CSV" })).toHaveCount(0);
+    await host.getByRole("button", { name: "Live table" }).click();
+    await expect(tile.locator(".sr-only")).toHaveText(/players: 2/);
   });
 });

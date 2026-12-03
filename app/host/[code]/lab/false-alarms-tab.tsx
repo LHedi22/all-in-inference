@@ -37,7 +37,7 @@ function PValueHistogram({ bins, alpha, reps }: { bins: number[]; alpha: number;
           {fmtAlpha(alpha)}.
         </span>
       </figcaption>
-      <ChartScroll>
+      <ChartScroll label="p-value histogram">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" aria-hidden>
           {bins.map((c, j) => (
             <rect
@@ -91,7 +91,7 @@ function RateCurve({ curve, alpha }: { curve: FalseAlarmSummary["curve"]; alpha:
           : the simulated rate follows the line rate = α; at α = {fmtAlpha(at.alpha)} it is {formatPct(at.rate)}.
         </span>
       </figcaption>
-      <ChartScroll>
+      <ChartScroll label="False-alarm rate chart">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" aria-hidden>
           {[0, 0.05, 0.1, 0.15, 0.2].map((t) => (
             <g key={t}>

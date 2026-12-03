@@ -12,7 +12,10 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   }, [error]);
   return (
     <HouseMessage sign="MISDEAL" title="The dealer dropped a card">
-      <p>Something went wrong on this page. Nothing you entered was lost: answers are only saved when you finish.</p>
+      <p>
+        Something went wrong on this page. Answers are only sent when you finish the fifth hand, so nothing
+        half-finished was recorded. Deal again to start over.
+      </p>
       {error.digest ? <p className="text-smoke font-mono text-sm">Reference: {error.digest}</p> : null}
       <div className="flex w-full flex-col gap-3">
         <Button size="lg" className="w-full" onClick={reset}>

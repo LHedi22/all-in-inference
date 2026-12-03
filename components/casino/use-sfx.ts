@@ -5,6 +5,16 @@ import type { SfxName } from "@/lib/sfx/synth";
 import { useSoundEnabled } from "./sound-toggle";
 
 let ctx: AudioContext | null = null;
+
+/**
+ * Create/resume the audio context. iOS only unlocks Web Audio inside a tap, so call this
+ * synchronously from click handlers (the sound toggle, the seat chips).
+ */
+export function primeAudio() {
+  if (typeof window === "undefined" || !("AudioContext" in window)) return;
+  ctx ??= new AudioContext();
+  if (ctx.state === "suspended") void ctx.resume();
+}
 const buffers = new Map<SfxName, Promise<AudioBuffer | null>>();
 
 function load(name: SfxName): Promise<AudioBuffer | null> {
@@ -29,7 +39,7 @@ export function useSfx() {
   useEffect(() => {
     onRef.current = on;
     if (on && typeof window !== "undefined" && "AudioContext" in window) {
-      ctx ??= new AudioContext();
+      primeAudio();
       void load("flick");
       void load("clack");
     }

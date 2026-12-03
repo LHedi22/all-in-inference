@@ -3,6 +3,7 @@
 import { Volume2, VolumeX } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
+import { primeAudio } from "./use-sfx";
 
 const KEY = "aii:sound";
 const listeners = new Set<() => void>();
@@ -35,7 +36,10 @@ export function SoundToggle({ className }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={() => setOn(!on)}
+      onClick={() => {
+        if (!on) primeAudio(); // inside the tap, so iOS unlocks audio
+        setOn(!on);
+      }}
       aria-pressed={on}
       aria-label={on ? "Sound on — tap to mute" : "Sound off — tap to unmute"}
       className={cn(

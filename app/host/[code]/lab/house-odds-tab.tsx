@@ -65,7 +65,7 @@ function Convergence({ points, exact, total, conf }: { points: HouseOddsPoint[];
         deals, closing in on the exact equity of {pct2(exact)}.
         {last ? ` Latest: ${pct2(last.equity)} after ${count(last.trials)} deals.` : ""}
       </figcaption>
-      <ChartScroll>
+      <ChartScroll label="Monte Carlo convergence chart">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" aria-hidden>
           <defs>
             <clipPath id={`${id}-plot`}>

@@ -47,7 +47,7 @@ function Ladder({ ladder, trueMean, animateKey }: { ladder: Interval[]; trueMean
       <figcaption id={captionId} className="sr-only">
         The first {ladder.length} confidence intervals: {hits} captured the true mean and {ladder.length - hits} missed it.
       </figcaption>
-      <ChartScroll>
+      <ChartScroll label="Coverage intervals chart">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" aria-hidden>
           <rect
             x={M.left - 8}

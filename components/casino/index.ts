@@ -10,7 +10,7 @@ export { Scoreboard, ScoreTile } from "./scoreboard";
 export { VerdictStamp } from "./verdict-stamp";
 export { RouletteLoader } from "./roulette-loader";
 export { HouseMessage } from "./house-message";
-export { useSfx } from "./use-sfx";
+export { primeAudio, useSfx } from "./use-sfx";
 export { SoundToggle, useSoundEnabled } from "./sound-toggle";
 export * from "./stat-symbol";
 export * from "./submit-button";

@@ -79,10 +79,10 @@ add your site URL and `<site>/auth/confirm` as redirect URLs.
 
 ### If the Wi-Fi fails
 
-- **Board already open:** when the connection drops, a banner appears; answers already in are safe. Press
+- **Board already open:** when the connection drops, a banner appears; answers already in are safe, and the board reloads anything it missed when the Wi-Fi is back. Press
   **Use offline rehearsal data**, or **Data source → Offline rehearsal**, to switch to a bundled, seeded class
-  of 60 (`fixtures/offline-session.json`). The status line then says *"Offline rehearsal data — not this
-  table"*, and Export and Close are hidden, so it can't be mixed up with real answers. Switch back to **Live
+  of 60 (`fixtures/offline-session.json`). A velvet ribbon then says *"Rehearsal data — a practice class, not
+  this room's answers"*, the status line says so too, and Export and Close are hidden, so it can't be mixed up with real answers. Switch back to **Live
   table** once the network returns.
 - **No network at all:** run the app on the laptop and use the rehearsal table. It needs no backend and no
   internet; fonts, sounds and the QR code are all local:

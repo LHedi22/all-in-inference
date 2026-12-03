@@ -14,6 +14,16 @@ test.describe("rehearsal (DEMO) — no backend", () => {
   });
 });
 
+test("the hand screen fits a 320 px phone and has a mute toggle", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/play/DEMO");
+  await page.getByRole("button", { name: "Yes" }).click();
+  await page.getByRole("button", { name: "Skip practice" }).click();
+  await expect(page.getByRole("heading", { name: "Hand 1 of 5" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Sound (off|on)/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
 test("the rehearsal board streams players in", async ({ page }) => {
   await page.goto("/host/DEMO");
   await expect(page.getByText("SCAN TO PLAY")).toBeVisible();

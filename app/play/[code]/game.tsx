@@ -7,7 +7,10 @@ import { submitResponse } from "@/app/actions/submit-response";
 import {
   ActionButtons,
   ChipSlider,
+  primeAudio,
+  SoundToggle,
   useSfx,
+  useSoundEnabled,
   DecoPanel,
   HandProgress,
   RouletteLoader,
@@ -59,6 +62,7 @@ export function Game({ code, title, spots, practice }: GameProps) {
   const reduce = useReducedMotion();
   const phase = state.phase;
   const sfx = useSfx();
+  const [soundOn] = useSoundEnabled();
 
   // Already played on this device? Show the saved result instead of a new seat.
   useEffect(() => {
@@ -179,9 +183,10 @@ export function Game({ code, title, spots, practice }: GameProps) {
       return (
         <SeatScreen
           title={title}
-          onSeat={(playedBefore) =>
-            dispatch({ type: "seat", playedBefore, now: performance.now() })
-          }
+          onSeat={(playedBefore) => {
+            if (soundOn) primeAudio(); // a tap: unlocks iOS audio when sound was remembered as on
+            dispatch({ type: "seat", playedBefore, now: performance.now() });
+          }}
         />
       );
     }
@@ -251,7 +256,10 @@ export function Game({ code, title, spots, practice }: GameProps) {
               <SpotTable spot={spot} dealKey={`hand-${phase.index}`} />
             </motion.div>
           </AnimatePresence>
-          <SpotRules />
+          <div className="flex w-full items-center justify-center gap-3">
+            <SpotRules />
+            <SoundToggle className="shrink-0" />
+          </div>
           <ActionDock>
             <ChipSlider
               key={`slider-${phase.index}`}
