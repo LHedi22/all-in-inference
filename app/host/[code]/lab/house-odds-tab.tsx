@@ -186,7 +186,6 @@ export function HouseOddsTab({ spots, conf, enabled }: { spots: LabSpot[]; conf:
                 key={s.index}
                 type="button"
                 aria-pressed={i === spotIdx}
-                aria-label={`Hand ${i + 1}: ${s.hero.map(cardLabel).join(", ")}; board: ${s.board.map(cardLabel).join(", ")}`}
                 onClick={() => setSpotIdx(i)}
                 className={cn(
                   "flex flex-col items-start gap-0.5 rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft",
@@ -195,6 +194,10 @@ export function HouseOddsTab({ spots, conf, enabled }: { spots: LabSpot[]; conf:
               >
                 <span className={cn("font-display tracking-[0.12em] text-gold-soft uppercase", big ? "text-base" : "text-xs")}>
                   Hand {i + 1}
+                  {/* the name starts with the visible "Hand n" (WCAG 2.5.3); the cards are read in words */}
+                  <span className="sr-only">
+                    : {s.hero.map(cardLabel).join(", ")}; board: {s.board.map(cardLabel).join(", ")}
+                  </span>
                 </span>
                 <span className={cn("flex gap-1.5", big ? "text-2xl" : "text-base")} aria-hidden>
                   {s.hero.map((c) => (

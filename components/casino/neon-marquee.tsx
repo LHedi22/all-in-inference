@@ -57,7 +57,6 @@ export function NeonMarquee({
         <Bulbs count={BULBS_Y} vertical />
         <div className="flex flex-col items-center px-4 py-3 sm:px-8">
           <Tag
-            aria-label={text}
             style={flicker}
             className={cn(
               "font-neon animate-neon-flicker text-center leading-tight [word-spacing:0.35em]",
@@ -66,6 +65,8 @@ export function NeonMarquee({
                 : "text-[clamp(1.25rem,6.5vw,1.5rem)] sm:text-4xl",
             )}
           >
+            {/* read as one phrase; the two neon halves are decoration (aria-label isn't allowed on <p>) */}
+            <span className="sr-only">{text}</span>
             <span aria-hidden className="inline-block whitespace-nowrap text-[#ff8da0] [text-shadow:0_0_4px_#fff,0_0_10px_var(--neon-red),0_0_24px_var(--neon-red),0_0_48px_var(--neon-red)]">
               {first}
             </span>{" "}

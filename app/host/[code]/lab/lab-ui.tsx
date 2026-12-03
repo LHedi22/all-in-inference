@@ -148,11 +148,19 @@ export function LiveResult({ text }: { text: string }) {
   );
 }
 
-/** Charts keep a readable minimum width on phones and scroll inside their own box instead of shrinking. */
+/**
+ * Charts keep a readable minimum width on phones and scroll inside their own box instead of
+ * shrinking; from `sm` up they simply fit. The box is focusable so the scroll works by keyboard.
+ */
 export function ChartScroll({ children }: { children: ReactNode }) {
   return (
-    <div className="w-full overflow-x-auto">
-      <div className="min-w-[560px]">{children}</div>
+    <div
+      role="region"
+      aria-label="Chart (scrolls sideways on small screens)"
+      tabIndex={0}
+      className="w-full overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft"
+    >
+      <div className="min-w-[560px] sm:min-w-0">{children}</div>
     </div>
   );
 }
