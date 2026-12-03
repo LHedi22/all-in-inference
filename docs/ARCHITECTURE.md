@@ -106,6 +106,16 @@ Checks: mean n ≥ 30 (else warn + histogram), outliers beyond 3 SD; proportion 
 Note on slides: a one-sided test at α corresponds to a (1−2α) two-sided interval.
 Tests: reproduce ≥ 3 textbook/course examples to 4 decimals; cross-check one dataset against R or Excel.
 
+## Simulation engine (`lib/sim`)
+
+Pure functions, seeded with `mulberry32` (`lib/random.ts`) so every demo run is reproducible. Each run reports progress in chunks so the Web Worker can stream it to the lab.
+
+- `normal(rng, mean, sd)`: Box–Muller normal draws. `bootstrapSample` / `bootstrapMeans`: resampling with replacement.
+- `coverageRun({ n, conf, reps, population })`: draws `reps` samples of size n and builds the t interval x̄ ± t*·s/√n for each (same `describe` + `tCritical` as `lib/stats`). Population = normal(μ, σ), or **resample the class's own unflagged errors** (bootstrap world: the true mean is the class mean). With normal data the long-run capture rate is exactly `conf`.
+- `falseAlarmRun({ n, sigma, mu0, alpha, reps })`: perfectly calibrated players (true mean error = μ₀), one-sided t test H₁: μ > μ₀ on each class; rejection rate ≈ α. `rejectionCurve(pValues, alphas)` gives the rate at every α from the same runs (p-values are uniform under H₀).
+- `houseOddsRun({ hero, board, trials, conf })`: `lib/poker` `monteCarloEquity` in batches, pooled counts, estimate + Wald CI at log-spaced checkpoints (10, 20, 50, …) converging to the exact equity in `hands/v1.json`.
+- Tests: each interval / p-value equals `lib/stats` on the same sample; coverage and Type I rates within 4 SE of nominal over thousands of runs; Monte Carlo within 4 SE of exact with the CI shrinking like 1/√trials.
+
 ## Request flow
 
 1. `/play/[code]` loads session + hand file; creates `device_id` if missing.
