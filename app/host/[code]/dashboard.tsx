@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Toggle } from "@/components/ui/toggle";
 import { computeBoard, upsertRow, type BoardRow } from "@/lib/game/board";
-import { fixtureRows } from "@/lib/game/fixture";
+import { OFFLINE_SESSION } from "@/lib/game/offline-session";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { cn } from "@/lib/utils";
 import { MeanPanel, PropPanel } from "./panels";
@@ -43,6 +43,7 @@ interface DashboardProps {
 }
 
 type Live = "connecting" | "live" | "offline" | "demo" | "closed";
+type Source = "live" | "rehearsal";
 
 const LIVE_LABEL: Record<Live, string> = {
   connecting: "Connecting…",
@@ -74,6 +75,9 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
   const [closeError, setCloseError] = useState<string | null>(null);
   const [closing, startClosing] = useTransition();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // Wi-Fi safety net: the bundled offline rehearsal class can replace the live table at any time.
+  const [source, setSource] = useState<Source>("live");
+  const rehearsal = source === "rehearsal";
   const rootRef = useRef<HTMLDivElement>(null);
   const keepOpenRef = useRef<HTMLButtonElement>(null);
 
@@ -107,12 +111,20 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
   // Rehearsal: a new fixture player every 2.5 s, up to 60.
   useEffect(() => {
     if (!demo || status === "closed") return;
-    const all = fixtureRows(60, 244);
+    const all = OFFLINE_SESSION.rows;
     const t = setInterval(() => {
       setRows((rs) => (rs.length >= all.length ? rs : upsertRow(rs, all[rs.length])));
     }, 2500);
     return () => clearInterval(t);
   }, [demo, status]);
+
+  // Losing the network is reported at once (Realtime only notices after a timeout).
+  useEffect(() => {
+    if (demo) return;
+    const onOffline = () => setLive((l) => (l === "closed" ? l : "offline"));
+    window.addEventListener("offline", onOffline);
+    return () => window.removeEventListener("offline", onOffline);
+  }, [demo]);
 
   // Projector mode follows the browser's full-screen state (Esc exits both).
   useEffect(() => {
@@ -145,19 +157,22 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
     });
   }
 
+  const params = rehearsal ? OFFLINE_SESSION.session : session;
+  const shownRows = rehearsal ? OFFLINE_SESSION.rows : rows;
   const board = useMemo(
-    () => computeBoard(rows, { mu0: session.mu0, p0: session.p0, alpha: session.alpha, conf: session.conf }, includeFlagged),
-    [rows, session.mu0, session.p0, session.alpha, session.conf, includeFlagged],
+    () => computeBoard(shownRows, { mu0: params.mu0, p0: params.p0, alpha: params.alpha, conf: params.conf }, includeFlagged),
+    [shownRows, params.mu0, params.p0, params.alpha, params.conf, includeFlagged],
   );
   const size = projector ? "projector" : "md";
-  const flaggedCount = rows.filter((r) => r.flagged).length;
+  const flaggedCount = shownRows.filter((r) => r.flagged).length;
   const countNote =
     board.excluded > 0
       ? `${board.excluded} flagged excluded · n = ${board.n}`
       : includeFlagged && flaggedCount > 0
         ? `incl. ${flaggedCount} flagged · n = ${board.n}`
         : `n = ${board.n}`;
-  const lit = live === "live" || live === "demo";
+  const lit = !rehearsal && (live === "live" || live === "demo");
+  const statusLabel = rehearsal ? "Offline rehearsal data — not this table" : LIVE_LABEL[live];
 
   const controls = (
     <div
@@ -173,13 +188,33 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
       <Button variant="outline" onClick={toggleProjector}>
         {projector ? "Exit projector" : "Projector mode"}
       </Button>
-      <a href={`/host/${session.code}/export`} className={buttonVariants({ variant: "outline" })} download>
-        Export CSV
-      </a>
+      {!demo ? (
+        <div role="group" aria-label="Data source" className="flex rounded-full border border-gold/50 p-0.5">
+          {(["live", "rehearsal"] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={source === s}
+              onClick={() => setSource(s)}
+              className={cn(
+                "rounded-full px-4 py-1.5 font-display text-sm tracking-[0.1em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-soft",
+                source === s ? "bg-gold text-night" : "text-ivory hover:text-gold-soft",
+              )}
+            >
+              {s === "live" ? "Live table" : "Offline rehearsal"}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {!rehearsal ? (
+        <a href={`/host/${session.code}/export`} className={buttonVariants({ variant: "outline" })} download>
+          Export CSV
+        </a>
+      ) : null}
       <Link href={`/host/${session.code}/lab`} className={buttonVariants({ variant: "outline" })}>
         The Back Room
       </Link>
-      {status === "open" ? (
+      {status === "open" && !rehearsal ? (
         <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
           <DialogTrigger render={<Button variant="destructive" />}>Close table</DialogTrigger>
           <DialogContent initialFocus={keepOpenRef}>
@@ -225,17 +260,17 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
             className={cn(
               "flex items-center gap-2 font-display tracking-[0.12em] uppercase",
               projector ? "text-xl" : "text-sm",
-              lit ? "text-neon-teal" : live === "closed" ? "text-gold-soft" : "text-smoke",
+              lit ? "text-neon-teal" : rehearsal || live === "closed" ? "text-gold-soft" : "text-smoke",
             )}
           >
             <span
               aria-hidden
               className={cn(
                 "inline-block size-3 rounded-full",
-                lit ? "animate-pulse-glow-teal bg-neon-teal" : live === "closed" ? "bg-gold" : "bg-smoke",
+                lit ? "animate-pulse-glow-teal bg-neon-teal" : rehearsal || live === "closed" ? "bg-gold" : "bg-smoke",
               )}
             />
-            {LIVE_LABEL[live]}
+            {statusLabel}
           </p>
         </div>
         {projector ? controls : null}
@@ -280,10 +315,22 @@ export function Dashboard({ session, initialRows, joinUrl, demo }: DashboardProp
 
       {projector ? null : controls}
 
+      {live === "offline" && !rehearsal && !demo ? (
+        <div
+          role="alert"
+          className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-4 rounded-xl border-2 border-neon-red/70 bg-black/70 px-5 py-3 text-center text-ivory"
+        >
+          <span>Lost the live connection. Answers already in are safe; new ones appear when it reconnects.</span>
+          <Button variant="outline" onClick={() => setSource("rehearsal")}>
+            Use offline rehearsal data
+          </Button>
+        </div>
+      ) : null}
+
       {/* The two tables */}
       <div className="grid gap-6 xl:grid-cols-2">
-        <MeanPanel board={board} size={size} mu0={session.mu0} conf={session.conf} />
-        <PropPanel board={board} size={size} p0={session.p0} conf={session.conf} />
+        <MeanPanel board={board} size={size} mu0={params.mu0} conf={params.conf} />
+        <PropPanel board={board} size={size} p0={params.p0} conf={params.conf} />
       </div>
     </div>
   );

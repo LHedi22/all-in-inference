@@ -3,7 +3,7 @@ import { sessionCodeSchema } from "@/app/actions/submit-response-schema";
 import { HAND_FILES } from "@/lib/game";
 import { boardCsv } from "@/lib/game/board";
 import { DEMO_CODE, demoTableEnabled } from "@/lib/game/demo";
-import { fixtureRows } from "@/lib/game/fixture";
+import { OFFLINE_SESSION } from "@/lib/game/offline-session";
 import { loadExportRows } from "@/lib/supabase/board";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 
@@ -26,7 +26,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ cod
   const spots = (version: string) => (HAND_FILES[version] ?? HAND_FILES.v1).spots;
 
   if (code === DEMO_CODE && demoTableEnabled()) {
-    const rows = fixtureRows(60, 244).map((r) => ({ ...r, answers: [] }));
+    const rows = OFFLINE_SESSION.rows.map((r) => ({ ...r, answers: [] }));
     return csvResponse(boardCsv(rows, spots("v1")), code);
   }
   if (!hasSupabaseEnv()) return new NextResponse("Backend not configured", { status: 503 });

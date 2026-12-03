@@ -6,7 +6,7 @@ import { sessionCodeSchema } from "@/app/actions/submit-response-schema";
 import { DecoPanel, RouletteLoader } from "@/components/casino";
 import { HAND_FILES } from "@/lib/game";
 import { DEMO_CODE, demoTableEnabled } from "@/lib/game/demo";
-import { fixtureRows } from "@/lib/game/fixture";
+import { OFFLINE_SESSION } from "@/lib/game/offline-session";
 import { loadHostBoard } from "@/lib/supabase/board";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { Lab, type LabSpot } from "./lab";
@@ -35,7 +35,7 @@ async function BackRoom({ params }: { params: Promise<{ code: string }> }) {
   const code = parsed.data;
 
   if (code === DEMO_CODE && demoTableEnabled()) {
-    const rows = fixtureRows(60, 244).filter((r) => !r.flagged);
+    const rows = OFFLINE_SESSION.rows.filter((r) => !r.flagged);
     return (
       <Lab
         code={code}

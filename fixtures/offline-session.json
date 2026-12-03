@@ -1,0 +1,551 @@
+{
+  "session": {
+    "title": "Offline rehearsal",
+    "mu0": 0,
+    "p0": 0.5,
+    "alpha": 0.05,
+    "conf": 0.95
+  },
+  "rows": [
+    {
+      "id": "fixture-244-0",
+      "mean_error": -14.8,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "mouse",
+      "created_at": "2026-12-01T12:00:00.000Z"
+    },
+    {
+      "id": "fixture-244-1",
+      "mean_error": 10.5,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:00:07.000Z"
+    },
+    {
+      "id": "fixture-244-2",
+      "mean_error": 3.6,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:00:14.000Z"
+    },
+    {
+      "id": "fixture-244-3",
+      "mean_error": -20.9,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "mouse",
+      "created_at": "2026-12-01T12:00:21.000Z"
+    },
+    {
+      "id": "fixture-244-4",
+      "mean_error": 4.4,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:00:28.000Z"
+    },
+    {
+      "id": "fixture-244-5",
+      "mean_error": 5.2,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:00:35.000Z"
+    },
+    {
+      "id": "fixture-244-6",
+      "mean_error": 14.8,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:00:42.000Z"
+    },
+    {
+      "id": "fixture-244-7",
+      "mean_error": 16.8,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:00:49.000Z"
+    },
+    {
+      "id": "fixture-244-8",
+      "mean_error": 4.2,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:00:56.000Z"
+    },
+    {
+      "id": "fixture-244-9",
+      "mean_error": 7.1,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:01:03.000Z"
+    },
+    {
+      "id": "fixture-244-10",
+      "mean_error": -7.5,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:01:10.000Z"
+    },
+    {
+      "id": "fixture-244-11",
+      "mean_error": -7.9,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:01:17.000Z"
+    },
+    {
+      "id": "fixture-244-12",
+      "mean_error": 6.5,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "mouse",
+      "created_at": "2026-12-01T12:01:24.000Z"
+    },
+    {
+      "id": "fixture-244-13",
+      "mean_error": 17.8,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:01:31.000Z"
+    },
+    {
+      "id": "fixture-244-14",
+      "mean_error": 8,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "mouse",
+      "created_at": "2026-12-01T12:01:38.000Z"
+    },
+    {
+      "id": "fixture-244-15",
+      "mean_error": 3.4,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "mouse",
+      "created_at": "2026-12-01T12:01:45.000Z"
+    },
+    {
+      "id": "fixture-244-16",
+      "mean_error": -11,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:01:52.000Z"
+    },
+    {
+      "id": "fixture-244-17",
+      "mean_error": 21.3,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:01:59.000Z"
+    },
+    {
+      "id": "fixture-244-18",
+      "mean_error": -3,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:02:06.000Z"
+    },
+    {
+      "id": "fixture-244-19",
+      "mean_error": -2.9,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:02:13.000Z"
+    },
+    {
+      "id": "fixture-244-20",
+      "mean_error": 2.5,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:02:20.000Z"
+    },
+    {
+      "id": "fixture-244-21",
+      "mean_error": 9.7,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:02:27.000Z"
+    },
+    {
+      "id": "fixture-244-22",
+      "mean_error": 12.3,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "mouse",
+      "created_at": "2026-12-01T12:02:34.000Z"
+    },
+    {
+      "id": "fixture-244-23",
+      "mean_error": 20.6,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:02:41.000Z"
+    },
+    {
+      "id": "fixture-244-24",
+      "mean_error": -3.2,
+      "key_decision_correct": false,
+      "flagged": true,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:02:48.000Z"
+    },
+    {
+      "id": "fixture-244-25",
+      "mean_error": 4.3,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:02:55.000Z"
+    },
+    {
+      "id": "fixture-244-26",
+      "mean_error": -14.6,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "mouse",
+      "created_at": "2026-12-01T12:03:02.000Z"
+    },
+    {
+      "id": "fixture-244-27",
+      "mean_error": -13.8,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "mouse",
+      "created_at": "2026-12-01T12:03:09.000Z"
+    },
+    {
+      "id": "fixture-244-28",
+      "mean_error": -1.1,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:03:16.000Z"
+    },
+    {
+      "id": "fixture-244-29",
+      "mean_error": -11,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:03:23.000Z"
+    },
+    {
+      "id": "fixture-244-30",
+      "mean_error": 2.1,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:03:30.000Z"
+    },
+    {
+      "id": "fixture-244-31",
+      "mean_error": 16.1,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:03:37.000Z"
+    },
+    {
+      "id": "fixture-244-32",
+      "mean_error": 9.8,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:03:44.000Z"
+    },
+    {
+      "id": "fixture-244-33",
+      "mean_error": 12.2,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "mouse",
+      "created_at": "2026-12-01T12:03:51.000Z"
+    },
+    {
+      "id": "fixture-244-34",
+      "mean_error": 12.2,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:03:58.000Z"
+    },
+    {
+      "id": "fixture-244-35",
+      "mean_error": 13.7,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:04:05.000Z"
+    },
+    {
+      "id": "fixture-244-36",
+      "mean_error": 5.4,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "mouse",
+      "created_at": "2026-12-01T12:04:12.000Z"
+    },
+    {
+      "id": "fixture-244-37",
+      "mean_error": 1.2,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:04:19.000Z"
+    },
+    {
+      "id": "fixture-244-38",
+      "mean_error": -0.7,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:04:26.000Z"
+    },
+    {
+      "id": "fixture-244-39",
+      "mean_error": -17.5,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:04:33.000Z"
+    },
+    {
+      "id": "fixture-244-40",
+      "mean_error": -3.7,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:04:40.000Z"
+    },
+    {
+      "id": "fixture-244-41",
+      "mean_error": 18.6,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:04:47.000Z"
+    },
+    {
+      "id": "fixture-244-42",
+      "mean_error": 0.5,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "mouse",
+      "created_at": "2026-12-01T12:04:54.000Z"
+    },
+    {
+      "id": "fixture-244-43",
+      "mean_error": 3.4,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "mouse",
+      "created_at": "2026-12-01T12:05:01.000Z"
+    },
+    {
+      "id": "fixture-244-44",
+      "mean_error": 13.7,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:05:08.000Z"
+    },
+    {
+      "id": "fixture-244-45",
+      "mean_error": -1.1,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:05:15.000Z"
+    },
+    {
+      "id": "fixture-244-46",
+      "mean_error": 19.4,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:05:22.000Z"
+    },
+    {
+      "id": "fixture-244-47",
+      "mean_error": 1.7,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:05:29.000Z"
+    },
+    {
+      "id": "fixture-244-48",
+      "mean_error": -7.4,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:05:36.000Z"
+    },
+    {
+      "id": "fixture-244-49",
+      "mean_error": 0.1,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "mouse",
+      "created_at": "2026-12-01T12:05:43.000Z"
+    },
+    {
+      "id": "fixture-244-50",
+      "mean_error": -3.7,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:05:50.000Z"
+    },
+    {
+      "id": "fixture-244-51",
+      "mean_error": 20.9,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:05:57.000Z"
+    },
+    {
+      "id": "fixture-244-52",
+      "mean_error": 0.1,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:06:04.000Z"
+    },
+    {
+      "id": "fixture-244-53",
+      "mean_error": 1,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:06:11.000Z"
+    },
+    {
+      "id": "fixture-244-54",
+      "mean_error": 4.6,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:06:18.000Z"
+    },
+    {
+      "id": "fixture-244-55",
+      "mean_error": 15.8,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:06:25.000Z"
+    },
+    {
+      "id": "fixture-244-56",
+      "mean_error": -9.8,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:06:32.000Z"
+    },
+    {
+      "id": "fixture-244-57",
+      "mean_error": -1.3,
+      "key_decision_correct": false,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:06:39.000Z"
+    },
+    {
+      "id": "fixture-244-58",
+      "mean_error": 10.8,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": true,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:06:46.000Z"
+    },
+    {
+      "id": "fixture-244-59",
+      "mean_error": 1.7,
+      "key_decision_correct": true,
+      "flagged": false,
+      "played_before": false,
+      "device_type": "touch",
+      "created_at": "2026-12-01T12:06:53.000Z"
+    }
+  ]
+}

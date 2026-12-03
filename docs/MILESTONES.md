@@ -113,7 +113,7 @@ M1, M2 and M3 can run in parallel (one partner on engines, one on design).
 **Done when:** each tab runs smoothly on a laptop with no UI freeze and results match theory.
 
 ## M8 — Hardening + demo safety
-- [ ] Offline fixture session (seeded JSON) selectable on the dashboard
+- [x] Offline fixture session (seeded JSON) selectable on the dashboard
 - [ ] Error boundaries and empty states in casino style
 - [ ] Playwright e2e: create session → play → appears on dashboard
 - [ ] Accessibility pass: keyboard, focus states, contrast, reduced motion

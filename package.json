@@ -12,6 +12,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "equity": "tsx scripts/compute-equity.ts",
+    "fixture": "tsx scripts/make-offline-fixture.ts",
     "format": "prettier --write .",
     "db:smoke": "tsx --env-file=.env.local scripts/db-smoke.ts",
     "db:push": "supabase db push"

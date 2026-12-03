@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { sessionCodeSchema } from "@/app/actions/submit-response-schema";
 import { DecoPanel, RouletteLoader } from "@/components/casino";
 import { DEMO_CODE, demoTableEnabled } from "@/lib/game/demo";
-import { fixtureRows } from "@/lib/game/fixture";
+import { OFFLINE_SESSION } from "@/lib/game/offline-session";
 import { loadHostBoard } from "@/lib/supabase/board";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { siteOrigin } from "@/lib/site-url";
@@ -35,7 +35,7 @@ async function Board({ params }: { params: Promise<{ code: string }> }) {
       <Dashboard
         demo
         joinUrl={joinUrl}
-        initialRows={fixtureRows(60, 244).slice(0, 24)}
+        initialRows={OFFLINE_SESSION.rows.slice(0, 24)}
         session={{ id: "demo", code, title: "Rehearsal table", status: "open", mu0: 0, p0: 0.5, alpha: 0.05, conf: 0.95 }}
       />
     );
