@@ -27,17 +27,17 @@ interface HandProgressProps {
 export function HandProgress({ current, total = 5, className }: HandProgressProps) {
   return (
     <div role="group" aria-label="Hand progress" className={cn("flex items-center gap-2", className)}>
-      <ol className="flex items-center gap-2">
+      <ol className="flex items-center gap-0.5 min-[380px]:gap-2">
         {Array.from({ length: total }, (_, i) => {
           const state = i < current ? "done" : i === current ? "current" : "todo";
           return (
             <li
               key={i}
               aria-current={state === "current" ? "step" : undefined}
-              className="flex size-9 items-center justify-center"
+              className="flex size-8 items-center justify-center min-[380px]:size-9"
             >
               {state === "current" ? (
-                <DealerButton size={34} />
+                <DealerButton size={30} />
               ) : (
                 <span
                   className={cn(

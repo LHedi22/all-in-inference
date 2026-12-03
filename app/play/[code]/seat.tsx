@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ActionButtons, Chip, ChipSlider, DecoPanel, NeonMarquee } from "@/components/casino";
+import { ActionButtons, Chip, ChipSlider, DecoPanel, NeonMarquee, SoundToggle, useSoundEnabled } from "@/components/casino";
 import { Button } from "@/components/ui/button";
 import { TUTORIAL_SPOT } from "@/lib/game/tutorial";
 import type { Action } from "@/lib/poker/odds";
@@ -16,9 +16,14 @@ export function SeatScreen({
   title: string;
   onSeat: (playedBefore: boolean) => void;
 }) {
+  const [soundOn] = useSoundEnabled();
   return (
     <div className="flex w-full flex-col items-center gap-8">
       <NeonMarquee as="h1" text="TAKE A SEAT" size="md" subtitle={title} />
+      <div className="-mt-4 flex items-center gap-3 text-smoke">
+        <SoundToggle />
+        <span aria-hidden>{soundOn ? "Sound effects on" : "Sound effects off"}</span>
+      </div>
       <DecoPanel title="One question first" className="w-full max-w-md">
         <fieldset className="flex flex-col items-center gap-6">
           <legend className="mb-6 text-center text-lg text-ivory">

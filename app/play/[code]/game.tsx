@@ -7,6 +7,7 @@ import { submitResponse } from "@/app/actions/submit-response";
 import {
   ActionButtons,
   ChipSlider,
+  useSfx,
   DecoPanel,
   HandProgress,
   RouletteLoader,
@@ -57,6 +58,7 @@ export function Game({ code, title, spots, practice }: GameProps) {
   const [state, dispatch] = useReducer(playReducer, spots.length, initialPlayState);
   const reduce = useReducedMotion();
   const phase = state.phase;
+  const sfx = useSfx();
 
   // Already played on this device? Show the saved result instead of a new seat.
   useEffect(() => {
@@ -71,12 +73,16 @@ export function Game({ code, title, spots, practice }: GameProps) {
   useEffect(() => {
     if (handIndex < 0) return;
     const wait = reduce ? 0 : dealDurationMs(spots[handIndex].board.length, handIndex);
+    // a soft flick as each face-up card lands (one when motion is reduced)
+    const exit = handIndex > 0 && !reduce ? HAND_EXIT_MS : 0;
+    const faceUp = reduce ? 1 : spots[handIndex].board.length + 2;
+    for (let i = 0; i < faceUp; i++) sfx("flick", { volume: 0.35, delayMs: exit + 150 + i * 85 });
     const t = setTimeout(
       () => dispatch({ type: "handShown", index: handIndex, now: performance.now() }),
       wait,
     );
     return () => clearTimeout(t);
-  }, [handIndex, reduce, spots]);
+  }, [handIndex, reduce, spots, sfx]);
 
   // Submit when the last hand is played (and again on retry).
   const submitting = phase.name === "submitting";
@@ -196,8 +202,10 @@ export function Game({ code, title, spots, practice }: GameProps) {
 
     if (phase.name === "hand") {
       const spot = spots[phase.index];
-      const act = (decision: "call" | "fold") =>
+      const act = (decision: "call" | "fold") => {
+        if (canAct(state)) sfx("clack", { volume: decision === "call" ? 0.5 : 0.3 });
         dispatch({ type: "act", decision, now: performance.now() });
+      };
       // The previous hand leaves the table according to what the player did with it.
       const lastDecision = state.answers.at(-1)?.decision ?? "call";
       return (

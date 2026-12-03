@@ -99,6 +99,8 @@ Darker, smoky, single overhead lamp. Three tabs styled as card-room doors: **Cov
 
 Card flick, chip clack, soft crowd murmur in lobby (very low). Small files in `public/sfx/`, loaded lazily, played via a single `useSfx()` hook that respects the toggle. Use royalty-free / CC0 sounds only.
 
+As built: `flick.wav` (each face-up card as it lands) and `clack.wav` (CALL / FOLD; fold is quieter), about 4 KB and 7 KB. They are **original**: synthesised by `lib/sfx/synth.ts` (seeded, unit-tested) and rendered by `pnpm sfx`, so there is no third-party licence. Nothing is fetched until a player turns sound on (toggle on the seat screen, remembered on the device). The lobby murmur was left out: a looping background sound on a phone in a lecture hall does more harm than good.
+
 ## 8. Do / Don't
 
 - **Do** keep the statistics readable: big mono numbers, plain-language interpretation under every result.

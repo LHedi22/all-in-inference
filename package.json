@@ -13,6 +13,7 @@
     "test:e2e": "playwright test",
     "equity": "tsx scripts/compute-equity.ts",
     "fixture": "tsx scripts/make-offline-fixture.ts",
+    "sfx": "tsx scripts/make-sfx.ts",
     "lighthouse": "lighthouse http://localhost:3000/play/DEMO --form-factor=mobile --only-categories=performance,accessibility,best-practices --view",
     "format": "prettier --write .",
     "db:smoke": "tsx --env-file=.env.local scripts/db-smoke.ts",
