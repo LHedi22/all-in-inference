@@ -9,7 +9,11 @@ import { supabaseSubmitDb } from "@/lib/supabase/submit-db";
 import { submitResponseSchema } from "./submit-response-schema";
 
 /** 10 submissions per minute per IP. The IP is used only in memory, never stored. */
-const limiter = createRateLimiter({ limit: 10, windowMs: 60_000 });
+/**
+ * 120 per IP per minute: a whole class on campus Wi-Fi shares one public IP and finishes at
+ * about the same time. Repeat plays are stopped by unique (session_id, device_id) instead.
+ */
+const limiter = createRateLimiter({ limit: 120, windowMs: 60_000 });
 
 async function clientIp(): Promise<string> {
   const h = await headers();

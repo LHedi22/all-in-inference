@@ -118,7 +118,7 @@ Tests: reproduce ≥ 3 textbook/course examples to 4 decimals; cross-check one d
 - RLS on every table. `anon`: no insert/update. `anon` select: analytic columns of `responses` only (no `device_id`, no `answers`).
 - Hosts (`auth.uid() = host_id`) manage only their sessions.
 - Host magic link: set the Supabase "Magic Link" email template to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/host` so the link works on any device or browser. `/auth/confirm` also accepts the default PKCE `?code=`, but that only works in the browser that requested the link.
-- Unique (session_id, device_id) + per-IP rate limit in the action.
+- Unique (session_id, device_id) + per-IP rate limit in the action: 120 submissions per IP per minute, because a class on campus Wi-Fi shares one public IP (a 10/min limit blocked everyone after the 10th player).
 - No personal data stored (no names, emails, IPs).
 
 ## Data quality (flag, never delete)
