@@ -119,7 +119,7 @@ M1, M2 and M3 can run in parallel (one partner on engines, one on design).
 - [x] Accessibility pass: keyboard, focus states, contrast, reduced motion
 - [x] Performance: Lighthouse mobile ≥ 85 on `/play`
 - [x] Sound effects added (muted by default)
-- [ ] README with setup, screenshots and how to run a session
+- [x] README with setup, screenshots and how to run a session
 
 **Done when:** a full rehearsal works with Wi-Fi on and off.
 
