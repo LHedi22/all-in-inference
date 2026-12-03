@@ -89,6 +89,17 @@ export function exactEquity(hero: readonly Card[], board: readonly Card[]): Equi
   return finish(wins, ties, losses);
 }
 
+/**
+ * Standard error of an equity estimate: each deal scores 1 (win), ½ (tie) or 0 (loss); the estimate
+ * is their mean, so se = s/√n with s the sample SD (n − 1) of those outcomes.
+ */
+export function equitySe(wins: number, ties: number, losses: number): number {
+  const n = wins + ties + losses;
+  const m = (wins + ties / 2) / n;
+  const ss = wins * (1 - m) ** 2 + ties * (0.5 - m) ** 2 + losses * m ** 2;
+  return Math.sqrt(ss / (n - 1) / n);
+}
+
 export interface MonteCarloEquity extends EquityCounts {
   /** Standard error of the equity estimate (sample SD of per-trial outcomes 0, ½, 1 over √n). */
   se: number;
@@ -138,11 +149,8 @@ export function monteCarloEquity(
     else losses++;
   }
   const base = finish(wins, ties, losses);
-  const n = trials;
   const m = base.equity;
-  // Σ(x − m)² with x ∈ {1, ½, 0}
-  const ss = wins * (1 - m) ** 2 + ties * (0.5 - m) ** 2 + losses * m ** 2;
-  const se = Math.sqrt(ss / (n - 1) / n);
+  const se = equitySe(wins, ties, losses);
   const z = jStat.normal.inv(1 - (1 - conf) / 2, 0, 1);
   return { ...base, se, ci: [Math.max(0, m - z * se), Math.min(1, m + z * se)], conf };
 }

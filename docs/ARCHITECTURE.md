@@ -112,8 +112,8 @@ Pure functions, seeded with `mulberry32` (`lib/random.ts`) so every demo run is 
 
 - `normal(rng, mean, sd)`: Box–Muller normal draws. `bootstrapSample` / `bootstrapMeans`: resampling with replacement.
 - `coverageRun({ n, conf, reps, population })`: draws `reps` samples of size n and builds the t interval x̄ ± t*·s/√n for each (same `describe` + `tCritical` as `lib/stats`). Population = normal(μ, σ), or **resample the class's own unflagged errors** (bootstrap world: the true mean is the class mean). With normal data the long-run capture rate is exactly `conf`.
-- `falseAlarmRun({ n, sigma, mu0, alpha, reps })`: perfectly calibrated players (true mean error = μ₀), one-sided t test H₁: μ > μ₀ on each class; rejection rate ≈ α. `rejectionCurve(pValues, alphas)` gives the rate at every α from the same runs (p-values are uniform under H₀).
-- `houseOddsRun({ hero, board, trials, conf })`: `lib/poker` `monteCarloEquity` in batches, pooled counts, estimate + Wald CI at log-spaced checkpoints (10, 20, 50, …) converging to the exact equity in `hands/v1.json`.
+- `falseAlarmRun({ n, sigma, mu0, alpha, reps })`: players whose true mean error is exactly μ₀, so H₀ is true ("perfectly calibrated" when μ₀ = 0), one-sided t test H₁: μ > μ₀ on each class; rejection rate ≈ α. `rejectionCurve(pValues, alphas)` gives the rate at every α from the same runs (p-values are uniform under H₀).
+- `houseOddsRun({ hero, board, trials, conf })`: `lib/poker` `monteCarloEquity` in batches, pooled counts, estimate ± z*·`equitySe` (sample SD of the 1 / ½ / 0 deal outcomes over √n) at log-spaced checkpoints (10, 20, 50, …) converging to the exact equity in `hands/v1.json`.
 - Tests: each interval / p-value equals `lib/stats` on the same sample; coverage and Type I rates within 4 SE of nominal over thousands of runs; Monte Carlo within 4 SE of exact with the CI shrinking like 1/√trials.
 
 ## Request flow

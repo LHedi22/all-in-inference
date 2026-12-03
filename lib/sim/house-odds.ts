@@ -1,4 +1,4 @@
-import { monteCarloEquity, type Card } from "../poker";
+import { equitySe, monteCarloEquity, type Card } from "../poker";
 import { zCritical } from "../stats";
 import type { Rng } from "../random";
 import { assertInt, assertOpenUnit } from "./validate";
@@ -12,9 +12,14 @@ export interface HouseOddsOptions {
 
 export interface HouseOddsPoint {
   trials: number;
+  wins: number;
+  ties: number;
+  losses: number;
   /** Monte Carlo estimate of P(win) + ½·P(tie). */
   equity: number;
   se: number;
+  /** z*·se, before the interval is clamped to [0, 1]. */
+  margin: number;
   lo: number;
   hi: number;
 }
@@ -67,10 +72,9 @@ export function houseOddsRun(
       done += k;
     }
     const m = (wins + ties / 2) / done;
-    // same SE as monteCarloEquity: sample SD of the 1 / ½ / 0 outcomes over √n
-    const ss = wins * (1 - m) ** 2 + ties * (0.5 - m) ** 2 + losses * m ** 2;
-    const se = Math.sqrt(ss / (done - 1) / done);
-    const point = { trials: done, equity: m, se, lo: Math.max(0, m - z * se), hi: Math.min(1, m + z * se) };
+    const se = equitySe(wins, ties, losses); // pooled counts, same formula as monteCarloEquity
+    const margin = z * se;
+    const point = { trials: done, wins, ties, losses, equity: m, se, margin, lo: Math.max(0, m - margin), hi: Math.min(1, m + margin) };
     points.push(point);
     controls.onProgress?.(point);
   }

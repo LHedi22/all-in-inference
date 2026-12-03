@@ -16,6 +16,7 @@ export {
   exactEquity,
   exactEquityVsHand,
   monteCarloEquity,
+  equitySe,
   type EquityCounts,
   type MonteCarloEquity,
 } from "./equity";

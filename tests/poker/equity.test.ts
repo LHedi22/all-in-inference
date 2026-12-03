@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   fullDeck,
   correctAction,
+  equitySe,
   exactEquity,
   exactEquityVsHand,
   monteCarloEquity,
@@ -99,6 +100,22 @@ describe("exactEquity vs a random hand", () => {
     expect(() => exactEquity(c("Ah Kh"), [])).toThrow();
     expect(() => exactEquity(c("Ah Kh"), c("2c 3c 4c 5c 6c"))).toThrow();
     expect(() => exactEquity(c("Ah Kh"), c("Ah 3c 4c"))).toThrow();
+  });
+});
+
+describe("equitySe", () => {
+  it("is the sample SD of the 1 / ½ / 0 outcomes over √n (pinned by hand)", () => {
+    // m = (6 + 1)/10 = 0.7; Σ(x − m)² = 6·0.09 + 2·0.04 + 2·0.49 = 1.6; se = √(1.6 / 9 / 10)
+    expect(equitySe(6, 2, 2)).toBeCloseTo(0.1333, 4);
+    expect(equitySe(6, 2, 2)).toBeCloseTo(Math.sqrt(1.6 / 90), 12);
+    // no ties: equals √(p(1−p)·n/(n−1)/n)
+    expect(equitySe(3, 0, 1)).toBeCloseTo(Math.sqrt((0.75 * 0.25 * 4) / 3 / 4), 12);
+    expect(equitySe(5, 0, 0)).toBe(0);
+  });
+
+  it("monteCarloEquity uses it", () => {
+    const mc = monteCarloEquity(parseCards(["Ah", "Kh"]), parseCards(["Qh", "7c", "2h"]), 200, mulberry32(9));
+    expect(mc.se).toBe(equitySe(mc.wins, mc.ties, mc.losses));
   });
 });
 

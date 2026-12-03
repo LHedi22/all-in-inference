@@ -2,7 +2,7 @@ import { describe as group, expect, it } from "vitest";
 import { describe, tCritical, tMeanInference } from "@/lib/stats";
 import { mulberry32 } from "@/lib/random";
 import { HAND_FILES } from "@/lib/game";
-import { monteCarloEquity, parseCards } from "@/lib/poker";
+import { equitySe, monteCarloEquity, parseCards } from "@/lib/poker";
 import {
   bootstrapMeans,
   bootstrapSample,
@@ -24,7 +24,16 @@ group("normal", () => {
     expect(a.slice(0, 5)).toEqual(b);
     const d = describe(a);
     expect(Math.abs(d.mean!)).toBeLessThan(4 / Math.sqrt(20_000));
-    expect(d.sd!).toBeCloseTo(1, 1);
+    expect(Math.abs(d.sd! - 1)).toBeLessThan(0.02);
+    // the Box–Muller spare must be the independent sine partner, not a repeat
+    expect(a[0]).not.toBe(a[1]);
+    const xs = a.filter((_, i) => i % 2 === 0);
+    const ys = a.filter((_, i) => i % 2 === 1);
+    const mx = describe(xs).mean!;
+    const my = describe(ys).mean!;
+    const cov = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0) / (xs.length - 1);
+    const r = cov / (describe(xs).sd! * describe(ys).sd!);
+    expect(Math.abs(r)).toBeLessThan(4 / Math.sqrt(xs.length));
     // about 95% within ±1.96
     const inside = a.filter((x) => Math.abs(x) < 1.959964).length / a.length;
     expect(Math.abs(inside - 0.95)).toBeLessThan(tol(0.95, a.length));
@@ -94,7 +103,7 @@ group("coverageRun", () => {
     const values = [-10, -2, 0, 3, 5, 8, 12, 20];
     const run = coverageRun({ n: 30, conf: 0.95, reps: 2000, population: { kind: "resample", values } }, mulberry32(8));
     expect(run.trueMean).toBeCloseTo(describe(values).mean!, 12);
-    // n = 30 from a mild distribution: close to nominal
+    // sanity bound only (≈ 6 SE): coverage is not exactly nominal for a lumpy 8-point population
     expect(Math.abs(run.rate - 0.95)).toBeLessThan(0.03);
   });
 
@@ -203,9 +212,27 @@ group("houseOddsRun", () => {
     const last = run.points.at(-1)!;
     expect(last.trials).toBe(40_000);
     expect(Math.abs(last.equity - spot.trueEquity)).toBeLessThan(4 * last.se);
-    // width ~ 1/√trials: 100× the trials → ~1/10 the width
-    const at400 = run.points.find((p) => p.trials === 500)!;
-    expect((last.hi - last.lo) / (at400.hi - at400.lo)).toBeLessThan(0.2);
+    // width ~ 1/√trials: 80× the trials → √(1/80) ≈ 0.112 of the width
+    const at500 = run.points.find((p) => p.trials === 500)!;
+    expect((last.hi - last.lo) / (at500.hi - at500.lo)).toBeLessThan(0.13);
+  });
+
+  it("pools counts across many small batches: se and margin follow the pooled formula", () => {
+    const run = houseOddsRun({ hero, board, trials: 100, conf: 0.95 }, mulberry32(18), { batch: 7 });
+    for (const p of run.points) {
+      expect(p.wins + p.ties + p.losses).toBe(p.trials);
+      expect(p.se).toBeCloseTo(equitySe(p.wins, p.ties, p.losses), 12);
+      expect(p.margin).toBeCloseTo(1.959964 * p.se, 5);
+    }
+  });
+
+  it("margin is z·se even where the CI is clamped at 0 or 1", () => {
+    // a near-certain spot: early checkpoints often clamp at 100%
+    const run = houseOddsRun({ hero, board, trials: 20, conf: 0.95 }, mulberry32(19));
+    for (const p of run.points) {
+      expect(p.hi).toBeLessThanOrEqual(1);
+      expect(p.margin).toBeGreaterThanOrEqual((p.hi - p.lo) / 2 - 1e-12);
+    }
   });
 
   it("is reproducible, streams progress, and validates", () => {
